@@ -1,0 +1,36 @@
+[juncoes.m]
+tabela = "dim_mes"
+chave = "data_base"
+fato = "data_base"
+
+[juncoes.u]
+tabela = "dim_uf"
+chave = "uf"
+fato = "uf"
+
+[juncoes.c]
+tabela = "dim_cliente"
+chave = "id_cliente"
+fato = "id_cliente"
+
+[juncoes.k]
+tabela = "dim_credito"
+chave = "id_credito"
+fato = "id_credito"
+
+[dimensoes]
+ano = { coluna = "m.ano" }
+trimestre = { coluna = "m.trimestre" }
+mes = { coluna = "m.nome_mes", ordem = "m.mes" }
+ano_mes = { coluna = "m.ano_mes" }
+uf = { coluna = "f.uf" }
+regiao = { coluna = "u.regiao" }
+segmento = { coluna = "f.segmento" }
+cliente = { coluna = "c.cliente" }
+ocupacao = { coluna = "c.ocupacao" }
+setor = { coluna = "c.setor" }
+porte = { coluna = "c.porte", ordem = "c.ordem_porte" }
+modalidade = { coluna = "k.modalidade" }
+submodalidade = { coluna = "k.submodalidade" }
+origem = { coluna = "k.origem" }
+indexador = { coluna = "k.indexador" }

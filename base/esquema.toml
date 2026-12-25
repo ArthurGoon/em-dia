@@ -1,0 +1,59 @@
+# O que o modelo lê sobre cada tabela. `python -m motor.conferencia` confere contra o banco.
+
+[fato_carteira]
+_tabela = "Saldo das operações de crédito no fim de cada mês, já agregado pelo Banco Central. Uma linha por mês, estado, segmento da instituição, perfil de cliente e tipo de crédito. Não identifica pessoa, empresa nem banco."
+_sem_lista = ["data_base", "id_cliente", "id_credito", "operacoes", "a_vencer_ate_90", "a_vencer_91_360", "a_vencer_361_1080", "a_vencer_1081_1800", "a_vencer_1801_5400", "a_vencer_acima_5400", "carteira_a_vencer", "vencido_15_90", "vencido_acima_90", "carteira_vencida", "carteira_ativa", "carteira_inadimplida", "ativo_problematico"]
+data_base = "Último dia do mês do saldo. Liga com dim_mes."
+uf = "Estado onde mora a pessoa ou fica a sede da empresa. Liga com dim_uf."
+segmento = "Tipo da instituição que emprestou: Banco, Cooperativa, Financeira, Fintech, Instituição de pagamento, Desenvolvimento/Fomento, Arrendamento ou Outros."
+id_cliente = "Liga com dim_cliente."
+id_credito = "Liga com dim_credito."
+operacoes = "Número de operações de crédito. Nulo quando o Banco Central não informa a contagem."
+a_vencer_ate_90 = "Parcelas que vencem em até 90 dias, em reais."
+a_vencer_91_360 = "Parcelas que vencem de 91 a 360 dias, em reais."
+a_vencer_361_1080 = "Parcelas que vencem de 361 a 1.080 dias, em reais."
+a_vencer_1081_1800 = "Parcelas que vencem de 1.081 a 1.800 dias, em reais."
+a_vencer_1801_5400 = "Parcelas que vencem de 1.801 a 5.400 dias, em reais."
+a_vencer_acima_5400 = "Parcelas que vencem depois de 5.400 dias, em reais."
+carteira_a_vencer = "Soma das seis faixas a vencer, em reais."
+vencido_15_90 = "Parcelas vencidas de 15 a 90 dias, em reais."
+vencido_acima_90 = "Só as parcelas vencidas há mais de 90 dias, em reais."
+carteira_vencida = "Parcelas vencidas: soma das duas faixas acima, em reais."
+carteira_ativa = "Saldo total: carteira a vencer mais carteira vencida, em reais."
+carteira_inadimplida = "Saldo inteiro das operações que têm alguma parcela vencida há mais de 90 dias, em reais."
+ativo_problematico = "Saldo das operações em atraso há mais de 90 dias ou com sinal de que não serão pagas por inteiro, em reais."
+
+[dim_mes]
+_tabela = "Os meses da base, uma linha por mês."
+data_base = "Último dia do mês."
+ano = "Ano, como 2024."
+trimestre = "Texto no formato AAAA-T1 a AAAA-T4."
+mes = "1 a 12."
+nome_mes = "janeiro a dezembro."
+ano_mes = "Texto no formato AAAA-MM."
+
+[dim_uf]
+_tabela = "Estados."
+uf = "Sigla."
+estado = "Nome, com acento."
+regiao = "Norte, Nordeste, Centro-Oeste, Sudeste ou Sul."
+
+[dim_cliente]
+_tabela = "Perfis de quem tomou o crédito."
+_sem_lista = ["id_cliente", "ordem_porte"]
+id_cliente = "Código."
+cliente = "PF (pessoa física) ou PJ (empresa)."
+ocupacao = "Só para PF: Aposentado/pensionista, Autônomo, Empregado de empresa privada, Empregado de entidades sem fins lucrativos, Empresário, MEI, Servidor ou empregado público ou Outros. Para PJ, 'não se aplica'."
+setor = "Só para PJ: seção da CNAE, como Construção ou Indústrias de transformação. Para PF, 'não se aplica'."
+porte = "PF, pela renda: Sem rendimento, Até 1 salário mínimo, Mais de 1 a 2 salários mínimos, Mais de 2 a 3 salários mínimos, Mais de 3 a 5 salários mínimos, Mais de 5 a 10 salários mínimos, Mais de 10 a 20 salários mínimos, Acima de 20 salários mínimos. PJ: Micro, Pequeno, Médio, Grande. Os dois: Indisponível."
+ordem_porte = "Do menor para o maior: 1 a 8 para PF, 11 a 14 para PJ, 99 indisponível."
+
+[dim_credito]
+_tabela = "Tipos de crédito, em dois níveis."
+_sem_lista = ["id_credito"]
+_acompanha = { submodalidade = ["modalidade"] }
+id_credito = "Código."
+modalidade = "Empréstimos, Financiamentos, Financiamentos imobiliários, Financiamentos rurais, Outros créditos, Direitos creditórios descontados, Operações de arrendamento e outras."
+submodalidade = "Abre a modalidade, como Cheque especial, Home Equity ou Crédito pessoal - com consignação em folha de pagam. Os cartões de crédito aparecem em mais de uma modalidade."
+origem = "Com destinação específica (crédito direcionado, como habitação e rural) ou Sem destinação específica (crédito livre)."
+indexador = "Prefixado, Pós-fixado, Flutuantes, Índices de preços, TCR/TRFC ou Outros indexadores."

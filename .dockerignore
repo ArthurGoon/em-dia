@@ -1,0 +1,7 @@
+.git
+.venv
+docs
+**/__pycache__
+avaliacao/resultados
+_descartado_internacoes
+testes

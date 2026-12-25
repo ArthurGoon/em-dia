@@ -1,0 +1,44 @@
+# DADOS INVENTADOS. Cobre os cinco tipos de resposta que o programa de avaliação aceita.
+niveis = ["facil", "lista", "sem_resposta"]
+
+[sinonimos]
+"sao paulo" = "sp"
+
+[[pergunta]]
+id = "a1"
+nivel = "facil"
+conjunto = "teste"
+tipo = "numero"
+texto = "Quantas vendas houve?"
+sql = "SELECT COUNT(*) FROM fato_venda"
+
+[[pergunta]]
+id = "a2"
+nivel = "facil"
+conjunto = "teste"
+tipo = "nome"
+texto = "Qual estado vendeu mais?"
+sql = "SELECT uf FROM fato_venda JOIN dim_loja USING (id_loja) GROUP BY uf ORDER BY COUNT(*) DESC LIMIT 1"
+
+[[pergunta]]
+id = "a3"
+nivel = "lista"
+conjunto = "teste"
+tipo = "lista_ordenada"
+texto = "Ordene as categorias por número de vendas."
+sql = "SELECT categoria FROM fato_venda GROUP BY categoria ORDER BY COUNT(*) DESC"
+
+[[pergunta]]
+id = "a4"
+nivel = "sem_resposta"
+conjunto = "teste"
+tipo = "recusa"
+texto = "Qual foi o lucro?"
+
+[[pergunta]]
+id = "a5"
+nivel = "lista"
+conjunto = "dev"
+tipo = "numeros"
+texto = "Quantas vendas em cada ano?"
+sql = "SELECT COUNT(*) FROM fato_venda GROUP BY year(data_venda) ORDER BY year(data_venda)"

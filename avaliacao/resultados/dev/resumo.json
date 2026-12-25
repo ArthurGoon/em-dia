@@ -1,0 +1,220 @@
+{
+ "modelos": {
+  "claude-haiku-5-5": {
+   "esquema": {
+    "certas": 38,
+    "total": 40,
+    "sem_parecidas": [
+     38,
+     40
+    ],
+    "intervalo": [
+     83.5,
+     98.6
+    ],
+    "niveis": {
+     "direta": [
+      11,
+      11
+     ],
+     "analise": [
+      11,
+      12
+     ],
+     "armadilha": [
+      9,
+      10
+     ],
+     "sem_resposta": [
+      7,
+      7
+     ]
+    },
+    "recusas_certas": [
+     7,
+     7
+    ],
+    "recusas_erradas": [
+     0,
+     33
+    ],
+    "erradas_com_confianca": 2,
+    "faltou_so_o_aviso": 0,
+    "sem_resposta": 0,
+    "custo_por_pergunta_usd": 0.0008,
+    "segundos_mediana": 6.0,
+    "segundos_p95": 12.9,
+    "chamadas_media": 2
+   },
+   "glossario": {
+    "certas": 40,
+    "total": 40,
+    "sem_parecidas": [
+     40,
+     40
+    ],
+    "intervalo": [
+     91.2,
+     100.0
+    ],
+    "niveis": {
+     "direta": [
+      11,
+      11
+     ],
+     "analise": [
+      12,
+      12
+     ],
+     "armadilha": [
+      10,
+      10
+     ],
+     "sem_resposta": [
+      7,
+      7
+     ]
+    },
+    "recusas_certas": [
+     7,
+     7
+    ],
+    "recusas_erradas": [
+     0,
+     33
+    ],
+    "erradas_com_confianca": 0,
+    "faltou_so_o_aviso": 0,
+    "sem_resposta": 0,
+    "custo_por_pergunta_usd": 0.00082,
+    "segundos_mediana": 6.5,
+    "segundos_p95": 10.2,
+    "chamadas_media": 2.0
+   },
+   "metricas": {
+    "certas": 39,
+    "total": 40,
+    "sem_parecidas": [
+     39,
+     40
+    ],
+    "intervalo": [
+     87.1,
+     99.6
+    ],
+    "niveis": {
+     "direta": [
+      10,
+      11
+     ],
+     "analise": [
+      12,
+      12
+     ],
+     "armadilha": [
+      10,
+      10
+     ],
+     "sem_resposta": [
+      7,
+      7
+     ]
+    },
+    "recusas_certas": [
+     7,
+     7
+    ],
+    "recusas_erradas": [
+     0,
+     33
+    ],
+    "erradas_com_confianca": 1,
+    "faltou_so_o_aviso": 0,
+    "sem_resposta": 0,
+    "custo_por_pergunta_usd": 0.00062,
+    "segundos_mediana": 4.8,
+    "segundos_p95": 9.9,
+    "chamadas_media": 1.9
+   },
+   "verificacao": {
+    "certas": 40,
+    "total": 40,
+    "sem_parecidas": [
+     40,
+     40
+    ],
+    "intervalo": [
+     91.2,
+     100.0
+    ],
+    "niveis": {
+     "direta": [
+      11,
+      11
+     ],
+     "analise": [
+      12,
+      12
+     ],
+     "armadilha": [
+      10,
+      10
+     ],
+     "sem_resposta": [
+      7,
+      7
+     ]
+    },
+    "recusas_certas": [
+     7,
+     7
+    ],
+    "recusas_erradas": [
+     0,
+     33
+    ],
+    "erradas_com_confianca": 0,
+    "faltou_so_o_aviso": 0,
+    "sem_resposta": 0,
+    "custo_por_pergunta_usd": 0.00128,
+    "segundos_mediana": 8.3,
+    "segundos_p95": 20.3,
+    "chamadas_media": 3.3
+   }
+  }
+ },
+ "gasto": {
+  "claude-haiku-5-5": {
+   "chamadas": 295,
+   "custo_usd": 0.12,
+   "minutos_de_modelo": 14.9,
+   "minutos_de_relogio": 11.1
+  }
+ },
+ "pares": {
+  "claude-haiku-5-5": {
+   "esquema para glossario": {
+    "consertou": 2,
+    "estragou": 0,
+    "p": 0.5
+   },
+   "glossario para metricas": {
+    "consertou": 0,
+    "estragou": 1,
+    "p": 1.0
+   },
+   "esquema para metricas": {
+    "consertou": 2,
+    "estragou": 1,
+    "p": 1.0
+   },
+   "metricas para verificacao": {
+    "consertou": 1,
+    "estragou": 0,
+    "p": 1.0
+   }
+  }
+ },
+ "avisos": [],
+ "entre_modelos": {}
+}

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Em Dia: quanto do crédito do Brasil está atrasado?</title>
+<meta name="description" content="Pergunte em português sobre crédito e atraso no Brasil. A resposta vem com a consulta que a sustenta, sobre 14,3 milhões de linhas do Banco Central.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Em Dia: quanto do crédito do Brasil está atrasado?">
+<meta property="og:description" content="Cada barra é R$ 1 de R$ 100 emprestados. As que atrasaram caem.">
+<meta property="og:url" content="https://arthurgoon.github.io/em-dia/">
+<meta property="og:image" content="https://arthurgoon.github.io/em-dia/cartao.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#c9995f">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="preload" href="fontes/negrito.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/conta.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+<link rel="modulepreload" href="barras.js">
+<script type="module" src="principal.js"></script>
+<noscript><style>.so-js, .lacuna select, .lacuna i::after { display: none !important; } .lacuna i { background: none; box-shadow: none; } .via { min-height: 0; }</style></noscript>
+</head>
+<body>
+<a class="pular" href="#agente">Pular para o agente</a>
+<div class="mundo">
+<main class="papel">
+
+<section class="via boleto" id="pergunta" aria-label="A pergunta">
+  <h1 class="so-leitor">Em Dia: quanto do crédito do Brasil está atrasado?</h1>
+  <header class="cabeca">
+    <p class="marca">Em Dia</p>
+    <p class="oque">Agente de IA que responde sobre crédito no Brasil e mostra a consulta</p>
+    <p class="digitavel" aria-hidden="true"></p>
+  </header>
+  <div class="campos">
+    <p class="campo"><span>Beneficiário</span><b>Arthur Gon, cientista de dados</b></p>
+    <p class="campo"><span>Fonte</span><b>Banco Central, SCR.data</b></p>
+    <p class="campo"><span>Quantidade</span><b>14,3 milhões de linhas</b></p>
+  </div>
+  <div class="miolo">
+    <form class="campo frase" id="frase" autocomplete="off">
+      <span class="so-js">Troque as palavras marcadas</span>
+      <p>De cada R$ 100 em <label class="lacuna"><i>crédito rural</i><select name="modalidade" aria-label="Tipo de crédito"></select></label> de <label class="lacuna"><i>pessoas</i><select name="cliente" aria-label="Pessoas ou empresas"></select></label> <label class="lacuna"><i>em todo o Brasil</i><select name="uf" aria-label="Lugar"></select></label>, quanto estava atrasado em <label class="lacuna"><i>outubro de 2026</i><select name="mes" aria-label="Mês"></select></label>?</p>
+    </form>
+    <div class="valores">
+      <p class="campo"><span>Vencimento</span><b>mais de 90 dias</b></p>
+      <p class="campo"><span>Carteira</span><b id="carteira">R$ 681,8 bilhões</b></p>
+      <div class="campo cobrado"><span>(=) Valor atrasado</span><output id="valor" for="frase">R$ 8,75</output></div>
+    </div>
+  </div>
+  <div class="vaga" id="vaga-0" role="img" aria-label="Código de barras com 100 barras. 9 caíram.">
+    <noscript><svg viewBox="0 0 100 24" preserveAspectRatio="none" width="100%" height="100%"><path d="M0 9.500h91" stroke="#141210" stroke-width="19" stroke-dasharray=".5 .5"/><path d="M91 14h9" stroke="#d3121f" stroke-width="19" stroke-dasharray=".5 .5"/></svg></noscript>
+  </div>
+  <div class="pe">
+    <p id="chave" aria-live="polite">100 barras, uma para cada real. As vermelhas atrasaram.</p>
+    <button type="button" class="botao so-js" id="ver" aria-expanded="false" aria-controls="consulta">Ver a consulta</button>
+  </div>
+  <div class="consulta" id="consulta" hidden><pre tabindex="0" aria-label="Consulta SQL"></pre></div>
+</section>
+
+<section class="via amarela" id="agente" aria-labelledby="t1">
+  <div class="topo">
+    <h2 id="t1">Escreva do seu jeito. O agente faz a consulta.</h2>
+    <p class="so-js">Respostas gravadas do agente. Escolha uma pergunta.</p>
+  </div>
+  <noscript><p>Pergunta: qual é a inadimplência das empresas? O agente escreve a consulta em SQL, o código confere e a resposta sai com a conta: R$ 3,11 de cada R$ 100. Se a base não traz o dado, ele recusa.</p></noscript>
+  <div class="mesa so-js">
+    <div class="pedidos" role="group" aria-label="Escolha uma pergunta"></div>
+    <div class="papelada">
+      <div class="campo sql"><span id="rotulo-sql">Consulta que ele escreveu</span><pre tabindex="0" aria-labelledby="rotulo-sql"></pre><p class="carimbo" aria-hidden="true"></p></div>
+      <ul class="conferencia" aria-label="O que o código confere"></ul>
+    </div>
+  </div>
+  <div class="saida so-js">
+    <div class="resposta" aria-live="polite">
+      <p class="grande" id="agente-valor"></p>
+      <p id="agente-texto"></p>
+    </div>
+    <div class="vaga" id="vaga-1" role="img" aria-label="Barras da resposta"></div>
+  </div>
+</section>
+
+<section class="via" id="campo" aria-labelledby="t2">
+  <div class="topo">
+    <h2 id="t2">O campo quase não atrasava. Agora atrasa mais que o resto.</h2>
+    <div class="placar">
+      <p class="quando"><span>De cada R$ 100, em</span><b id="campo-mes">out/2026</b></p>
+      <p class="rural"><span>Crédito rural</span><b id="campo-rural">R$ 8,75</b></p>
+      <p><span>Outras dívidas</span><b id="campo-resto">R$ 5,95</b></p>
+    </div>
+  </div>
+  <div class="vaga tempo so-js" id="vaga-2" role="img" aria-label="Um par de barras por mês, de janeiro de 2023 a outubro de 2026. O crédito rural das pessoas vai de R$ 0,49 a R$ 8,75 em cada R$ 100. As outras dívidas das pessoas vão de R$ 4,72 a R$ 5,95."></div>
+  <div class="correr so-js">
+    <input type="range" id="mes" min="0" max="45" value="45" step="1" aria-label="Mês">
+    <p aria-hidden="true"><span>jan/2023</span><b>Arraste o mês</b><span>out/2026</span></p>
+  </div>
+  <p class="nota">Só pessoas, sem empresas. Parte da alta desde 2025 vem de uma regra contábil nova, que mantém a dívida atrasada mais tempo na conta. O campo já tinha mais que dobrado antes dela.</p>
+</section>
+
+<section class="via zebra" id="fila" aria-labelledby="t3">
+  <div class="topo">
+    <h2 id="t3">Tocantins era o penúltimo estado em atraso. Virou o primeiro.</h2>
+    <div class="datas so-js" role="group" aria-label="Escolha a data"></div>
+  </div>
+  <div class="vaga estados so-js" id="vaga-3" role="img" aria-label="Fila dos estados"></div>
+  <p class="nota">Dívidas de pessoas, da maior taxa de atraso para a menor. Mesmo sem o crédito rural, Tocantins fica em primeiro.</p>
+</section>
+
+<section class="via carbono" id="prova" aria-labelledby="t4">
+  <div class="topo">
+    <h2 id="t4">O agente fez uma prova</h2>
+    <div class="modelos so-js" role="group" aria-label="Escolha o modelo"></div>
+  </div>
+  <noscript><p>O resultado, pergunta por pergunta, está no <a href="https://github.com/ArthurGoon/em-dia">código</a>.</p></noscript>
+  <div class="etapas so-js" role="group" aria-label="O que o agente recebeu"></div>
+  <div class="vaga so-js" id="vaga-4"></div>
+  <div class="detalhe so-js" aria-live="polite"></div>
+  <p class="nota so-js" id="ressalva"></p>
+</section>
+
+<section class="via recibo" id="fim" aria-labelledby="t5">
+  <h2 id="t5">O modelo propõe. O código decide.</h2>
+  <div class="campo instrucoes"><span>Instruções</span>
+    <ol>
+      <li><b>Só leitura.</b> Toda consulta é analisada antes de rodar.</li>
+      <li><b>Uma definição só.</b> O atraso é calculado sempre do mesmo jeito.</li>
+      <li><b>Não somar meses.</b> A dívida de janeiro ainda está lá em fevereiro.</li>
+      <li><b>Sem dado, sem resposta.</b> O que a base não traz é recusado.</li>
+    </ol>
+  </div>
+  <div class="vaga so-js" id="vaga-5" aria-hidden="true"></div>
+  <footer>
+    <a class="botao cheio" href="https://github.com/ArthurGoon/em-dia">Ver o código no GitHub</a>
+    <p><a href="https://github.com/ArthurGoon">Arthur Gon, cientista de dados</a></p>
+    <p>Fonte: SCR.data, Banco Central do Brasil, licença ODbL. Janeiro de 2023 a outubro de 2026.</p>
+  </footer>
+</section>
+
+</main>
+<div class="feixe" aria-hidden="true"></div>
+</div>
+</body>
+</html>

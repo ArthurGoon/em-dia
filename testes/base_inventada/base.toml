@@ -1,0 +1,22 @@
+# DADOS INVENTADOS. Papelaria que não existe, usada só para testar o motor.
+nome = "Papelaria inventada"
+descricao = "Vendas inventadas de uma papelaria que não existe. Só para teste."
+assunto = "as vendas inventadas de uma papelaria"
+periodo = "2023 e 2024 inteiros"
+arquivo = "papelaria.duckdb" # relativo a esta pasta; os testes trocam por um temporário
+instrucoes = ["Valor em reais, sem o cifrão."]
+ausentes = ["não informado", 0]
+
+[fatos.fato_venda]
+data = "data_venda"
+
+[fatos.fato_atendimento]
+data = "momento"
+
+[[origem]]
+nome = "vendas_brutas"
+arquivos = "vendas_*.csv"
+
+[[origem]]
+nome = "atendimentos_brutos"
+arquivos = "atendimentos.parquet"

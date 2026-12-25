@@ -1,0 +1,21 @@
+# Crédito no Brasil: SCR.data, versão 2, do Banco Central. Licença ODbL.
+# https://dadosabertos.bcb.gov.br/dataset/scr_data
+nome = "Em Dia"
+descricao = "Carteira de crédito e inadimplência no Brasil, mês a mês, com dados do Banco Central."
+assunto = "a carteira de crédito e a inadimplência no Brasil, com dados públicos do Banco Central"
+periodo = "o último mês da base"
+arquivo = "../dados/base.duckdb"
+instrucoes = [
+    "Valores em reais, cheios, como saem da consulta. No texto, escreva em milhões, bilhões ou trilhões.",
+    "Nome de estado sai como sigla. Mês sai como AAAA-MM.",
+    "Quebra de cadastro: clientes trocam de faixa de renda (porte, PF) em jan, fev e jul/2025 e mai/2026, e de porte de empresa (PJ) em jul e set/2025 e mar e abr/2026, sem mudança parecida no total. Se a resposta comparar porte ou renda entre datas dos dois lados de uma quebra, faça a conta e avise no texto que o grupo não é o mesmo nas duas datas. A causa não é conhecida: não diga que alguém redefiniu as faixas.",
+]
+ausentes = ["não se aplica", "Indisponível", "Não informados"]
+
+[fatos.fato_carteira]
+data = "data_base"
+
+[[origem]]
+nome = "scr_bruto"
+arquivos = "scrdata_*.zip"
+opcoes = "delim = ';', header = true, all_varchar = true, filename = true, normalize_names = true"

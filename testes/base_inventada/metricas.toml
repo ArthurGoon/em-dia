@@ -1,0 +1,42 @@
+[regra]
+casos_minimos = 10
+preenchimento_minimo = 0.70
+
+[metricas.vendas]
+nome = "Vendas"
+unidade = "vendas"
+descricao = "Número de vendas."
+expressao = "COUNT(*)"
+
+[metricas.receita]
+nome = "Receita"
+unidade = "R$"
+descricao = "Soma do valor das vendas."
+expressao = "SUM(f.valor)"
+
+[metricas.ticket]
+nome = "Venda típica"
+unidade = "R$"
+descricao = "Mediana do valor da venda."
+expressao = "MEDIAN(f.valor)"
+exige_minimo = true
+
+[metricas.atraso]
+nome = "Atraso"
+unidade = "%"
+descricao = "De cada 100 entregas com registro, quantas atrasaram."
+expressao = "100.0 * COUNT(*) FILTER (WHERE f.entrega = 'atrasada') / COUNT(*) FILTER (WHERE f.entrega <> 'sem registro')"
+preenchida = "f.entrega <> 'sem registro'"
+exige_minimo = true
+
+[metricas.atendimentos]
+nome = "Atendimentos"
+unidade = "atendimentos"
+descricao = "Número de atendimentos."
+expressao = "COUNT(*)"
+fato = "fato_atendimento"
+
+[[alerta]]
+texto = "A taxa inclui entregas sem registro no total; use só as com registro."
+contem = ["'atrasada'", "/"]
+sem = ["sem registro", "'no prazo'"]

@@ -1,0 +1,30 @@
+[fato_venda]
+_tabela = "Uma linha por venda."
+_sem_lista = ["data_venda", "valor"]
+data_venda = "Dia da venda. Liga com dim_tempo.data."
+id_loja = "Liga com dim_loja."
+categoria = "Caderno ou Caneta."
+canal = "balcão, site ou não informado."
+valor = "Valor da venda, em reais."
+entrega = "no prazo, atrasada ou sem registro."
+
+[fato_atendimento]
+_tabela = "Uma linha por atendimento."
+_sem_lista = ["momento"]
+momento = "Dia e hora do atendimento."
+dia = "Dia do atendimento. Liga com dim_tempo.data."
+id_loja = "Liga com dim_loja."
+
+[dim_tempo]
+_tabela = "Calendário de 2023 e 2024."
+data = "Dia."
+ano = "2023 ou 2024."
+mes = "1 a 12."
+nome_mes = "janeiro a dezembro."
+
+[dim_loja]
+_tabela = "Lojas. O nome se repete em estados diferentes."
+_acompanha = { loja = ["uf"] }
+id_loja = "Código. 0 = não informado."
+loja = "Nome da loja."
+uf = "Estado."

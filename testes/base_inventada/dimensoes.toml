@@ -1,0 +1,17 @@
+[juncoes.t]
+tabela = "dim_tempo"
+chave = "data"
+fato = "data_venda"
+
+[juncoes.l]
+tabela = "dim_loja"
+chave = "id_loja"
+fato = "id_loja"
+
+[dimensoes]
+ano = { coluna = "t.ano" }
+mes = { coluna = "t.nome_mes", ordem = "t.mes" }
+uf = { coluna = "l.uf" }
+loja = { coluna = "l.loja", acompanha = "uf" }
+categoria = { coluna = "f.categoria" }
+canal = { coluna = "f.canal" }

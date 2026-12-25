@@ -1,0 +1,144 @@
+# Definição única de cada métrica. O agente, a API e o servidor MCP leem daqui.
+#
+# Carteira é estoque: o saldo de dezembro já contém quase todo o de novembro. Por isso as
+# métricas trazem estoque = true, e um período mostra o saldo da última data dele.
+# Taxa é sempre soma dividida por soma. Média de taxas dá a Roraima o peso de São Paulo.
+
+[regra]
+casos = "SUM(f.carteira_ativa)"
+casos_minimos = 100000000
+unidade = "reais de carteira"
+
+[metricas.carteira]
+nome = "Carteira ativa"
+unidade = "R$"
+descricao = "Saldo de todas as operações de crédito na data: parcelas a vencer mais vencidas."
+expressao = "SUM(f.carteira_ativa)"
+estoque = true
+
+[metricas.carteira_inadimplida]
+nome = "Carteira inadimplida"
+unidade = "R$"
+descricao = "Saldo inteiro das operações com alguma parcela vencida há mais de 90 dias. Conta também as parcelas dessas operações que ainda vão vencer."
+expressao = "SUM(f.carteira_inadimplida)"
+estoque = true
+
+[metricas.inadimplencia]
+nome = "Inadimplência"
+unidade = "%"
+descricao = "De cada R$ 100 da carteira, quanto está em operações com alguma parcela vencida há mais de 90 dias. É carteira inadimplida dividida por carteira ativa, soma por soma."
+expressao = "100.0 * SUM(f.carteira_inadimplida) / NULLIF(SUM(f.carteira_ativa), 0)"
+estoque = true
+exige_minimo = true
+
+[metricas.ativo_problematico]
+nome = "Ativo problemático"
+unidade = "R$"
+descricao = "Saldo em atraso há mais de 90 dias ou com sinal de que não será pago por inteiro, como dívida reestruturada. Até dezembro de 2024 o Banco Central estimava; desde janeiro de 2025 usa a classificação das instituições. Comparar antes e depois mistura dois conceitos."
+expressao = "SUM(f.ativo_problematico)"
+estoque = true
+
+[metricas.taxa_ativo_problematico]
+nome = "Taxa de ativo problemático"
+unidade = "%"
+descricao = "Ativo problemático dividido por carteira ativa. A definição mudou em janeiro de 2025."
+expressao = "100.0 * SUM(f.ativo_problematico) / NULLIF(SUM(f.carteira_ativa), 0)"
+estoque = true
+exige_minimo = true
+
+[metricas.atraso_curto]
+nome = "Atraso de 15 a 90 dias"
+unidade = "%"
+descricao = "De cada R$ 100 da carteira, quanto é parcela vencida de 15 a 90 dias. Costuma avisar antes da inadimplência."
+expressao = "100.0 * SUM(f.vencido_15_90) / NULLIF(SUM(f.carteira_ativa), 0)"
+estoque = true
+exige_minimo = true
+
+[metricas.operacoes]
+nome = "Operações"
+unidade = "operações"
+descricao = "Número de operações de crédito, somando só as linhas em que o Banco Central informa a contagem. O número verdadeiro é maior."
+expressao = "SUM(f.operacoes)"
+estoque = true
+
+[metricas.sem_contagem]
+nome = "Carteira sem contagem"
+unidade = "%"
+descricao = "De cada R$ 100 da carteira, quanto está em linhas sem o número de operações."
+expressao = "100.0 * SUM(f.carteira_ativa) FILTER (WHERE f.operacoes IS NULL) / NULLIF(SUM(f.carteira_ativa), 0)"
+estoque = true
+
+[metricas.a_vencer_ate_90]
+nome = "A vencer em até 90 dias"
+unidade = "R$"
+descricao = "Parcelas que vencem em até 90 dias."
+expressao = "SUM(f.a_vencer_ate_90)"
+estoque = true
+
+[metricas.a_vencer_91_360]
+nome = "A vencer de 91 a 360 dias"
+unidade = "R$"
+descricao = "Parcelas que vencem de 91 a 360 dias."
+expressao = "SUM(f.a_vencer_91_360)"
+estoque = true
+
+[metricas.a_vencer_361_1080]
+nome = "A vencer de 361 a 1.080 dias"
+unidade = "R$"
+descricao = "Parcelas que vencem de 361 a 1.080 dias."
+expressao = "SUM(f.a_vencer_361_1080)"
+estoque = true
+
+[metricas.a_vencer_1081_1800]
+nome = "A vencer de 1.081 a 1.800 dias"
+unidade = "R$"
+descricao = "Parcelas que vencem de 1.081 a 1.800 dias."
+expressao = "SUM(f.a_vencer_1081_1800)"
+estoque = true
+
+[metricas.a_vencer_1801_5400]
+nome = "A vencer de 1.801 a 5.400 dias"
+unidade = "R$"
+descricao = "Parcelas que vencem de 1.801 a 5.400 dias."
+expressao = "SUM(f.a_vencer_1801_5400)"
+estoque = true
+
+[metricas.a_vencer_acima_5400]
+nome = "A vencer depois de 5.400 dias"
+unidade = "R$"
+descricao = "Parcelas que vencem depois de 5.400 dias."
+expressao = "SUM(f.a_vencer_acima_5400)"
+estoque = true
+
+[metricas.curto_prazo]
+nome = "Vence em até um ano"
+unidade = "%"
+descricao = "Da carteira a vencer, quanto vence em até 360 dias."
+expressao = "100.0 * SUM(f.a_vencer_ate_90 + f.a_vencer_91_360) / NULLIF(SUM(f.carteira_a_vencer), 0)"
+estoque = true
+exige_minimo = true
+
+[[alerta]]
+texto = "A consulta soma o saldo de mais de um mês. Carteira é estoque: use só a última data do período, ou separe por mês."
+saldos = ["carteira_ativa", "carteira_inadimplida", "carteira_a_vencer", "carteira_vencida", "ativo_problematico", "vencido_15_90", "vencido_acima_90", "operacoes", "a_vencer_ate_90", "a_vencer_91_360", "a_vencer_361_1080", "a_vencer_1081_1800", "a_vencer_1801_5400", "a_vencer_acima_5400"]
+mes = ["data_base", "ano_mes"]
+partes_do_mes = ["ano", "mes"]
+
+[[alerta]]
+texto = "A consulta tira média de taxas, o que dá o mesmo peso a carteiras de tamanho diferente. Divida a soma pela soma."
+contem = ['avg\s*\((?:[^()]|\([^()]*\))*(carteira_inadimplida|ativo_problematico)(?:[^()]|\([^()]*\))*/']
+
+[[alerta]]
+texto = "Se a pergunta é sobre inadimplência, o numerador oficial é carteira_inadimplida (a operação inteira), e não só a parcela vencida."
+contem = ['vencido_acima_90', '/']
+sem = ['carteira_inadimplida']
+
+[[alerta]]
+texto = "A definição de ativo problemático mudou em janeiro de 2025. Se a resposta compara antes e depois, avise no texto."
+contem = ['ativo_problematico', '202[34]', '202[56]']
+
+# Meses achados por ferramentas/procurar_quebras.py. O Banco Central não documenta a causa.
+[[alerta]]
+texto = "A resposta compara faixa de renda ou porte de empresa entre datas em que os clientes trocaram de faixa. Mantenha a conta e avise no texto que o grupo não é o mesmo nas duas datas."
+coluna = "porte"
+quebras = ["2025-01", "2025-02", "2025-07", "2025-09", "2026-03", "2026-04", "2026-05"]
