@@ -6,7 +6,7 @@
 
 ### **[Open the page](https://arthurgoon.github.io/em-dia/)** · [Português](README.md)
 
-A language model writes the query, the code decides whether it may run, and the result comes back with the calculation in view.
+A language model picks a predefined metric or writes the SQL, the code decides whether the query may run, and the result comes back with the calculation in view.
 
 ## In three numbers
 

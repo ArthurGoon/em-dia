@@ -6,7 +6,7 @@
 
 ### **[Abrir a página](https://arthurgoon.github.io/em-dia/)** · [English](README.en.md)
 
-Um modelo de linguagem escreve a consulta, o código confere se ela pode rodar e o resultado volta com a conta à mostra.
+Um modelo de linguagem escolhe uma métrica pronta ou escreve o SQL, o código confere se a consulta pode rodar e o resultado volta com a conta à mostra.
 
 ## Em três números
 
