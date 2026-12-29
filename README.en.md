@@ -35,12 +35,13 @@ The 30 questions target the points where this data misleads. They were written, 
 
 Asking the model to review its own answer seemed prudent. Measured on 40 questions with three models, it fixed none, broke none, and raised the cost per question by 54% to 103%. It is off by default, and `--configuracao verificacao` turns it on.
 
-| 40 test questions | Haiku 5.5 | Sonnet 5.6 | Opus 5.6 |
+| 40 ordinary questions | Haiku 5.5 | Sonnet 5.6 | Opus 5.6 |
 |---|---:|---:|---:|
-| Table schema only | 38 | 39 | 39 |
-| Definitions as text | 38 | 40 | 40 |
-| **Metrics layer (default)** | **39** | **40** | **40** |
-| Metrics and second check | 39 | 40 | 40 |
+| Original file only | 36 | not measured | not measured |
+| Clean database, columns explained | 38 | 39 | 39 |
+| Plus definitions as text | 38 | 40 | 40 |
+| **Plus ready-made metrics (default)** | **39** | **40** | **40** |
+| Plus a second check | 39 | 40 | 40 |
 | Cost per thousand, default | US$ 0.61 | US$ 7.47 | US$ 11.25 |
 
 ## What the data shows
@@ -55,7 +56,7 @@ Default here is the full balance of loans with an installment more than 90 days 
 
 The returned value is compared by code with a known answer. The 96 answers that are a number or a name were recomputed in plain Python from the original files, and both paths agree. Other numbers in the text are not checked, and any refusal of an unanswerable question counts as right. Each ordinary question ran once.
 
-Three rules changed after the answers were in and were reapplied to every model: how the mandatory caveat is recognized, accepting either December or the twelve months when a question says "the year", and a tighter tolerance for small differences. They added one right answer to 4 of the 12 scores in the table.
+Three rules changed after the answers were in and were reapplied to every model: how the mandatory caveat is recognized, accepting either December or the twelve months when a question says "the year", and a tighter tolerance for small differences. They added one right answer to 4 of the 12 scores on the clean database.
 
 Costs are the values reported by the command-line tool on 25 December 2026, consistent with that day's [price list](https://platform.claude.com/docs/en/about-claude/pricing). They include the discount for text repeated across consecutive questions. Without it, a thousand questions would cost US$ 1.46, US$ 23.39 and US$ 43.07.
 
