@@ -40,7 +40,7 @@ pre em { font-style: normal; background: var(--marcador); }
   content: ""; position: absolute; left: 0; right: 0; top: -2px; height: 4px;
   background: repeating-linear-gradient(90deg, var(--pardo) 0 11px, transparent 11px 19px);
 }
-.feixe { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.feixe { position: absolute; inset: 0; overflow-x: clip; pointer-events: none; z-index: 1; }
 .feixe i { position: absolute; left: -.5px; top: -.5px; width: 1px; height: 1px; }
 .vaga { position: relative; flex: none; }
 
@@ -138,8 +138,8 @@ input[type="range"]::-moz-range-thumb { width: 28px; height: 40px; border: 3px s
 
 /* 4. a fila */
 .zebra { background: repeating-linear-gradient(#e3efe0 0 38px, #f8faf4 38px 76px); }
-.datas, .modelos { display: flex; flex-wrap: wrap; flex: none; }
-.datas button, .modelos button { min-height: 46px; padding: 9px 16px; margin-right: -2px; border: 2px solid var(--tinta); background: var(--papel); white-space: nowrap; }
+.datas { display: flex; flex-wrap: wrap; flex: none; }
+.datas button { min-height: 46px; padding: 9px 16px; margin-right: -2px; border: 2px solid var(--tinta); background: var(--papel); white-space: nowrap; }
 .datas button[aria-pressed="true"] { background: var(--tinta); color: var(--papel); }
 .estados { flex: 1 1 auto; min-height: 330px; margin-top: 28px; border-top: 3px solid var(--tinta); }
 .uf { position: absolute; transform: translateX(-50%); line-height: 32px; font-size: 17px; transition: left 700ms cubic-bezier(.3, 1.1, .5, 1), top 700ms cubic-bezier(.3, 1.1, .5, 1); }
@@ -150,8 +150,6 @@ input[type="range"]::-moz-range-thumb { width: 28px; height: 40px; border: 3px s
 /* 5. a prova, no papel carbono */
 .carbono { background: #1b1a1d; color: var(--papel); }
 .carbono :focus-visible { outline-color: var(--marcador); }
-.carbono .modelos button { background: transparent; border-color: var(--papel); }
-.carbono .modelos button[aria-pressed="true"] { background: var(--papel); color: var(--tinta); border-color: var(--papel); }
 .etapas { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin: 22px 0 26px; border: 2px solid var(--papel); }
 .etapas button { padding: 10px 16px; border: 0; border-left: 2px solid var(--papel); background: none; text-align: left; line-height: 1.25; }
 .etapas button:first-child { border-left: 0; }
@@ -217,15 +215,14 @@ footer p { font-size: 16px; }
   .placar { flex-wrap: wrap; gap: 8px 24px; }
   .placar .quando { flex-basis: 100%; display: flex; align-items: baseline; gap: 10px; }
   .tempo { min-height: 300px; }
-  .datas, .modelos { align-self: stretch; display: grid; grid-template-columns: repeat(4, 1fr); padding-right: 2px; }
-  .modelos { grid-template-columns: repeat(3, 1fr); }
-  .datas button, .modelos button { padding: 8px 2px; font-size: 16px; line-height: 1.2; white-space: normal; text-align: center; }
+  .datas { align-self: stretch; display: grid; grid-template-columns: repeat(4, 1fr); padding-right: 2px; }
+  .datas button { padding: 8px 2px; font-size: 16px; line-height: 1.2; white-space: normal; text-align: center; }
   .regra b { width: 100px; padding: 0 8px 0 0; transform: translateX(-100%); text-align: right; line-height: 1.2; background: none; }
   .estados { min-height: 600px; border-top: 0; border-left: 3px solid var(--tinta); }
   .uf { transform: none; padding-left: 5px; line-height: 22px; font-size: 16px; }
   .preco, .preco.fim { transform: none; font-size: 17px; line-height: 22px; }
   .etapas { grid-auto-flow: row; }
-  .etapas button { display: flex; justify-content: space-between; align-items: center; border-left: 0; border-top: 2px solid var(--papel); }
+  .etapas button { display: flex; justify-content: space-between; align-items: center; gap: 14px; border-left: 0; border-top: 2px solid var(--papel); }
   .etapas button:first-child { border-top: 0; }
   .etapas b { font-size: 20px; white-space: nowrap; }
   #vaga-4 { min-height: 290px; }

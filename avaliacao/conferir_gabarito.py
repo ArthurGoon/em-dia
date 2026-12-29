@@ -22,9 +22,9 @@ MES, UF, SEGMENTO, CLIENTE, CNAE, PORTE, MODALIDADE, SUBMODALIDADE, ORIGEM, INDE
     11
 )
 ATE_90, DE_91, A_VENCER, ACIMA_5400 = 11, 12, 17, 16
-ATRASO_CURTO, ATRASO_LONGO, ATIVA, INADIMPLIDA, PROBLEMATICO = 18, 19, 21, 22, 23
+ATRASO_CURTO, ATRASO_LONGO, VENCIDA, ATIVA, INADIMPLIDA, PROBLEMATICO = 18, 19, 20, 21, 22, 23
 SOMADAS = (ATE_90, DE_91, ACIMA_5400, A_VENCER, ATRASO_CURTO, ATRASO_LONGO, ATIVA, INADIMPLIDA,
-           PROBLEMATICO)  # fmt: skip
+           PROBLEMATICO, VENCIDA)  # fmt: skip
 CORTES = (SEGMENTO, CNAE, PORTE, MODALIDADE, SUBMODALIDADE, ORIGEM, INDEXADOR)
 REGIOES = {
     "Norte": "AC AM AP PA RO RR TO",
@@ -33,7 +33,8 @@ REGIOES = {
     "Sudeste": "ES MG RJ SP",
     "Sul": "PR RS SC",
 }
-COMPLETOS = ("2023-12", "2024-12", "2025-12", "2026-10")  # os outros meses só por estado
+COMPLETOS = ("2023-12", "2024-12", "2025-12", "2026-10")
+PARCIAIS = (PORTE, MODALIDADE)  # nos outros meses, além do estado
 REGIAO = {uf: regiao for regiao, ufs in REGIOES.items() for uf in ufs.split()}
 
 
@@ -65,10 +66,12 @@ class Cubo:
             operacoes = int(x[OPER])
             valores.append(("sem_contagem", valores[6][1] if operacoes < 0 else 0.0))
             valores.append(("operacoes", max(operacoes, 0)))
+            valores.append(("com_contagem", valores[6][1] if operacoes >= 0 else 0.0))
             chaves = [("", ""), (UF, x[UF])]
             if mes in COMPLETOS:
                 chaves.append(("regiao", REGIAO[x[UF]]))
-                chaves += [(c, " ".join(x[c].split())) for c in CORTES]
+            cortes = CORTES if mes in COMPLETOS else PARCIAIS
+            chaves += [(c, " ".join(x[c].split())) for c in cortes]
             for coluna, valor in chaves:
                 for quem in ("", cliente):
                     soma = self.somas[mes, quem, coluna, valor]
@@ -126,7 +129,7 @@ def esperados(b: Cubo) -> dict:
         if v(d25, ATIVA, "PJ", CNAE, s) >= 10e9
     ]
     limpo = lambda m: re.sub(r" \(ex-.*\)$", "", m)  # noqa: E731
-    return {
+    return dificeis(b, rural, rico) | {
         "d01": v(ultimo),
         "d02": v(d23),
         "d03": v("2025-06", ATIVA, "PJ"),
@@ -200,6 +203,66 @@ def esperados(b: Cubo) -> dict:
         "t18": taxa(jan, cima=PROBLEMATICO) - taxa(d24, cima=PROBLEMATICO),
         "t19": 100 * v(out, ATIVA, "PF", PORTE, "Indisponível") / v(out, ATIVA, "PF"),
         "t20": taxa(out, "PF", MODALIDADE, rural),
+    }
+
+
+def dificeis(b: Cubo, rural: str, rico: str) -> dict:
+    """As perguntas em que a base engana."""
+    d23, d24, d25, out = "2023-12", "2024-12", "2025-12", "2026-10"
+    v, taxa = b.v, b.taxa
+
+    def piores(cliente, coluna=UF, fora=()):
+        return b.ordem(out, lambda x: taxa(out, cliente, coluna, x), cliente, coluna, fora)
+
+    def mudou(a, z, *onde, cima=INADIMPLIDA):
+        return taxa(z, *onde, cima=cima) - taxa(a, *onde, cima=cima)
+
+    def cresce(a, z, medida, *onde):
+        return 100 * (v(z, medida, *onde) / v(a, medida, *onde) - 1)
+
+    def porte(nome):
+        return ("PJ", PORTE, nome)
+
+    cartoes = [
+        k[3]
+        for k in b.somas
+        if k[:3] == (out, "PF", SUBMODALIDADE) and re.search("cartão", k[3], re.IGNORECASE)
+    ]
+    cartao = lambda m: sum(v(out, m, "PF", SUBMODALIDADE, c) for c in cartoes)  # noqa: E731
+    setores = [s for s in piores("PJ", CNAE) if v(out, ATIVA, "PJ", CNAE, s) > 1e9]
+    ganho = lambda x: v(d25, ATIVA, "PF", PORTE, x) - v(d24, ATIVA, "PF", PORTE, x)  # noqa: E731
+    arrendamento = ("", MODALIDADE, "Operações de arrendamento")
+    return {
+        "h01": piores("", "regiao")[0],
+        "h02": piores("PF", SEGMENTO)[0],
+        "h03": piores("PJ")[:3],
+        "h04": setores[0],
+        "h05": piores("PJ", PORTE)[0],
+        "h06": piores("")[-1],
+        "h07": piores("PF", CNAE)[-1],
+        "h08": v(out, "com_contagem", "PJ") / v(out, "operacoes", "PJ"),
+        "h09": v(out, "operacoes", *arrendamento),
+        "h10": v(out, "operacoes", "PJ", SEGMENTO, "Desenvolvimento/Fomento"),
+        "h11": taxa(out, "PJ", UF, "AC", cima="sem_contagem"),
+        "h12": v(d24, ATIVA, "PF"),
+        "h13": taxa("2025-06", "PF"),
+        "h14": v(d25, INADIMPLIDA, "", MODALIDADE, rural),
+        "h15": [v(m) for m in ("2025-03", "2025-06", "2025-09", d25)],
+        "h16": v(d25, ATIVA, "PJ") - v(d24, ATIVA, "PJ"),
+        "h17": mudou(d24, d25, "PF", PORTE, rico),
+        "h18": cresce(d24, d25, ATIVA, *porte("Pequeno")),
+        "h19": b.ordem(d25, ganho, "PF", PORTE)[0],
+        "h20": cresce("2026-02", "2026-04", ATIVA, *porte("Grande")),
+        "h21": mudou("2025-06", "2025-09", *porte("Médio")),
+        "h22": cresce(d24, d25, PROBLEMATICO),
+        "h23": mudou(d23, d25, "PJ", cima=PROBLEMATICO),
+        "h24": [taxa(m, "PF", cima=PROBLEMATICO) for m in (d24, d25)],
+        "h25": v(out, INADIMPLIDA, "PF"),
+        "h26": 100 * cartao(INADIMPLIDA) / cartao(ATIVA),
+        "h27": 100 * (v(out, ATE_90, "PF") + v(out, DE_91, "PF")) / v(out, A_VENCER, "PF"),
+        "h28": 100 * v(out, ATRASO_LONGO, "PJ") / v(out, VENCIDA, "PJ"),
+        "h29": sum(taxa(m, "PJ") > 2.5 for m in b.meses("2025")),
+        "h30": taxa(out, "", MODALIDADE, "Financiamentos imobiliários"),
     }
 
 

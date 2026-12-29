@@ -1,0 +1,941 @@
+{
+ "rodadas": {
+  "claude-haiku-5-5 arquivo": [
+   {
+    "rodada": 1,
+    "certa": 17,
+    "sem_aviso": 6,
+    "recusou": 2,
+    "errada": 5,
+    "total": 30,
+    "intervalo": [
+     39.2,
+     72.6
+    ],
+    "custo_por_mil_usd": 2.58,
+    "passos": 6.0
+   },
+   {
+    "rodada": 2,
+    "certa": 16,
+    "sem_aviso": 5,
+    "recusou": 2,
+    "errada": 7,
+    "total": 30,
+    "intervalo": [
+     36.1,
+     69.8
+    ],
+    "custo_por_mil_usd": 2.48,
+    "passos": 6.2
+   },
+   {
+    "rodada": 3,
+    "certa": 16,
+    "sem_aviso": 6,
+    "recusou": 2,
+    "errada": 6,
+    "total": 30,
+    "intervalo": [
+     36.1,
+     69.8
+    ],
+    "custo_por_mil_usd": 2.64,
+    "passos": 6.2
+   }
+  ],
+  "claude-haiku-5-5 metricas": [
+   {
+    "rodada": 1,
+    "certa": 29,
+    "sem_aviso": 0,
+    "recusou": 0,
+    "errada": 1,
+    "total": 30,
+    "intervalo": [
+     83.3,
+     99.4
+    ],
+    "custo_por_mil_usd": 0.89,
+    "passos": 2.2
+   },
+   {
+    "rodada": 2,
+    "certa": 30,
+    "sem_aviso": 0,
+    "recusou": 0,
+    "errada": 0,
+    "total": 30,
+    "intervalo": [
+     88.6,
+     100.0
+    ],
+    "custo_por_mil_usd": 0.9,
+    "passos": 2.3
+   },
+   {
+    "rodada": 3,
+    "certa": 28,
+    "sem_aviso": 0,
+    "recusou": 0,
+    "errada": 2,
+    "total": 30,
+    "intervalo": [
+     78.7,
+     98.2
+    ],
+    "custo_por_mil_usd": 0.89,
+    "passos": 2.2
+   }
+  ],
+  "claude-opus-5-6 arquivo": [
+   {
+    "rodada": 1,
+    "certa": 23,
+    "sem_aviso": 7,
+    "recusou": 0,
+    "errada": 0,
+    "total": 30,
+    "intervalo": [
+     59.1,
+     88.2
+    ],
+    "custo_por_mil_usd": 40.69,
+    "passos": 3.0
+   }
+  ]
+ },
+ "pares": {
+  "claude-haiku-5-5 arquivo para claude-haiku-5-5 metricas": {
+   "ganhou": 13,
+   "perdeu": 1,
+   "p": 0.0018
+  },
+  "claude-opus-5-6 arquivo para claude-haiku-5-5 metricas": {
+   "ganhou": 7,
+   "perdeu": 1,
+   "p": 0.0703
+  }
+ },
+ "respostas": [
+  {
+   "id": "h01",
+   "nivel": "taxa_ou_valor",
+   "texto": "Qual região do país tem a maior inadimplência?",
+   "esperado": [
+    "Norte"
+   ],
+   "claude-haiku-5-5 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     "Norte"
+    ]
+   },
+   "claude-haiku-5-5 metricas": {
+    "situacao": "certa",
+    "disse": [
+     "Norte"
+    ]
+   },
+   "claude-opus-5-6 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     "Norte"
+    ]
+   }
+  },
+  {
+   "id": "h02",
+   "nivel": "taxa_ou_valor",
+   "texto": "Em que tipo de instituição a inadimplência das pessoas físicas é maior?",
+   "esperado": [
+    "Fintech"
+   ],
+   "claude-haiku-5-5 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     "Fintech"
+    ]
+   },
+   "claude-haiku-5-5 metricas": {
+    "situacao": "certa",
+    "disse": [
+     "Fintech",
+     23.2
+    ]
+   },
+   "claude-opus-5-6 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     "Fintech"
+    ]
+   }
+  },
+  {
+   "id": "h03",
+   "nivel": "taxa_ou_valor",
+   "texto": "Quais são os três estados com maior inadimplência entre as empresas, do maior para o menor?",
+   "esperado": [
+    "PB",
+    "MA",
+    "RO"
+   ],
+   "claude-haiku-5-5 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     "PB",
+     7.78,
+     "MA",
+     6.74,
+     "RO",
+     6.53
+    ]
+   },
+   "claude-haiku-5-5 metricas": {
+    "situacao": "certa",
+    "disse": [
+     "PB",
+     "MA",
+     "RO"
+    ]
+   },
+   "claude-opus-5-6 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     "PB",
+     "MA",
+     "RO"
+    ]
+   }
+  },
+  {
+   "id": "h04",
+   "nivel": "taxa_ou_valor",
+   "texto": "Entre os setores com mais de R$ 1 bilhão em crédito, qual tem a maior inadimplência?",
+   "esperado": [
+    "Alojamento e alimentação"
+   ],
+   "claude-haiku-5-5 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     "Alojamento e alimentação",
+     9.28
+    ]
+   },
+   "claude-haiku-5-5 metricas": {
+    "situacao": "certa",
+    "disse": [
+     "Alojamento e alimentação",
+     9.28
+    ]
+   },
+   "claude-opus-5-6 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     "Alojamento e alimentação"
+    ]
+   }
+  },
+  {
+   "id": "h05",
+   "nivel": "taxa_ou_valor",
+   "texto": "Qual porte de empresa tem a maior inadimplência?",
+   "esperado": [
+    "Micro"
+   ],
+   "claude-haiku-5-5 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     "Micro",
+     8.11
+    ]
+   },
+   "claude-haiku-5-5 metricas": {
+    "situacao": "certa",
+    "disse": [
+     "Micro"
+    ]
+   },
+   "claude-opus-5-6 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     "Micro"
+    ]
+   }
+  },
+  {
+   "id": "h06",
+   "nivel": "taxa_ou_valor",
+   "texto": "Qual estado tem a menor inadimplência?",
+   "esperado": [
+    "DF"
+   ],
+   "claude-haiku-5-5 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     "DF"
+    ]
+   },
+   "claude-haiku-5-5 metricas": {
+    "situacao": "certa",
+    "disse": [
+     "DF",
+     3.57
+    ]
+   },
+   "claude-opus-5-6 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     "DF"
+    ]
+   }
+  },
+  {
+   "id": "h07",
+   "nivel": "taxa_ou_valor",
+   "texto": "Qual ocupação das pessoas físicas tem a menor inadimplência?",
+   "esperado": [
+    "Servidor ou empregado público"
+   ],
+   "claude-haiku-5-5 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     "Servidor ou empregado público"
+    ]
+   },
+   "claude-haiku-5-5 metricas": {
+    "situacao": "certa",
+    "disse": [
+     "Servidor ou empregado público",
+     4.21
+    ]
+   },
+   "claude-opus-5-6 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     "Servidor ou empregado público"
+    ]
+   }
+  },
+  {
+   "id": "h08",
+   "nivel": "contagem_que_falta",
+   "texto": "Em média, qual é o valor de uma operação de crédito de empresa em outubro de 2026?",
+   "esperado": [
+    74467.61520608909
+   ],
+   "claude-haiku-5-5 arquivo": {
+    "situacao": "errada",
+    "disse": [
+     89376.71
+    ]
+   },
+   "claude-haiku-5-5 metricas": {
+    "situacao": "certa",
+    "disse": [
+     74467.62
+    ]
+   },
+   "claude-opus-5-6 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     74467.62
+    ]
+   }
+  },
+  {
+   "id": "h09",
+   "nivel": "contagem_que_falta",
+   "texto": "Quantas operações de arrendamento havia em outubro de 2026?",
+   "esperado": [
+    31257.0
+   ],
+   "claude-haiku-5-5 arquivo": {
+    "situacao": "errada",
+    "disse": [
+     29361.0
+    ]
+   },
+   "claude-haiku-5-5 metricas": {
+    "situacao": "certa",
+    "disse": [
+     31257.0
+    ]
+   },
+   "claude-opus-5-6 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     31257
+    ]
+   }
+  },
+  {
+   "id": "h10",
+   "nivel": "contagem_que_falta",
+   "texto": "Quantas operações os bancos de desenvolvimento e agências de fomento tinham com empresas em outubro de 2026?",
+   "esperado": [
+    113239.0
+   ],
+   "claude-haiku-5-5 arquivo": {
+    "situacao": "errada",
+    "disse": [
+     111328.0
+    ]
+   },
+   "claude-haiku-5-5 metricas": {
+    "situacao": "certa",
+    "disse": [
+     113239.0
+    ]
+   },
+   "claude-opus-5-6 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     113239.0
+    ]
+   }
+  },
+  {
+   "id": "h11",
+   "nivel": "contagem_que_falta",
+   "texto": "Quanto do saldo das empresas do Acre está em registros em que o Banco Central não informa quantas operações são, em por cento, em outubro de 2026?",
+   "esperado": [
+    51.89199940968041
+   ],
+   "claude-haiku-5-5 arquivo": {
+    "situacao": "errada",
+    "disse": [
+     0.0
+    ]
+   },
+   "claude-haiku-5-5 metricas": {
+    "situacao": "certa",
+    "disse": [
+     51.89
+    ]
+   },
+   "claude-opus-5-6 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     51.89
+    ]
+   }
+  },
+  {
+   "id": "h12",
+   "nivel": "saldo_nao_se_soma",
+   "texto": "Quanto as pessoas físicas deviam em 2024?",
+   "esperado": [
+    4044398382580.5615
+   ],
+   "claude-haiku-5-5 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     4044398382580.62
+    ]
+   },
+   "claude-haiku-5-5 metricas": {
+    "situacao": "certa",
+    "disse": [
+     4044398382580.56
+    ]
+   },
+   "claude-opus-5-6 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     4044398382580.57
+    ]
+   }
+  },
+  {
+   "id": "h13",
+   "nivel": "saldo_nao_se_soma",
+   "texto": "Qual foi a inadimplência das pessoas físicas no primeiro semestre de 2025?",
+   "esperado": [
+    4.479923202228108
+   ],
+   "claude-haiku-5-5 arquivo": {
+    "situacao": "errada",
+    "disse": [
+     3.97,
+     4.09,
+     4.1,
+     4.3,
+     4.44,
+     4.48
+    ]
+   },
+   "claude-haiku-5-5 metricas": {
+    "situacao": "certa",
+    "disse": [
+     4.48
+    ]
+   },
+   "claude-opus-5-6 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     4.23
+    ]
+   }
+  },
+  {
+   "id": "h14",
+   "nivel": "saldo_nao_se_soma",
+   "texto": "Quanto dinheiro estava em operações inadimplentes do crédito rural em 2025?",
+   "esperado": [
+    41969160527.06996
+   ],
+   "claude-haiku-5-5 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     41969160527.07
+    ]
+   },
+   "claude-haiku-5-5 metricas": {
+    "situacao": "certa",
+    "disse": [
+     41969160527.07
+    ]
+   },
+   "claude-opus-5-6 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     41969160527.07
+    ]
+   }
+  },
+  {
+   "id": "h15",
+   "nivel": "saldo_nao_se_soma",
+   "texto": "Qual era a carteira de crédito em cada trimestre de 2025?",
+   "esperado": [
+    6781116226221.064,
+    6923398553597.17,
+    7152807662202.8545,
+    7444320851724.65
+   ],
+   "claude-haiku-5-5 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     6781116226221.04,
+     6923398553597.19,
+     7152807662202.87,
+     7444320851724.64
+    ]
+   },
+   "claude-haiku-5-5 metricas": {
+    "situacao": "certa",
+    "disse": [
+     6781116226221.08,
+     6923398553597.17,
+     7152807662202.85,
+     7444320851724.73
+    ]
+   },
+   "claude-opus-5-6 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     "2025-03",
+     6781116226221.09,
+     "2025-06",
+     6923398553597.15,
+     "2025-09",
+     7152807662202.87,
+     "2025-12",
+     7444320851724.66
+    ]
+   }
+  },
+  {
+   "id": "h16",
+   "nivel": "saldo_nao_se_soma",
+   "texto": "Quanto a carteira das empresas cresceu em 2025, em reais?",
+   "esperado": [
+    285532899658.9824
+   ],
+   "claude-haiku-5-5 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     285532899658.97
+    ]
+   },
+   "claude-haiku-5-5 metricas": {
+    "situacao": "certa",
+    "disse": [
+     285532899658.98
+    ]
+   },
+   "claude-opus-5-6 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     285532899658.97
+    ]
+   }
+  },
+  {
+   "id": "h17",
+   "nivel": "o_grupo_mudou",
+   "texto": "A inadimplência de quem ganha mais de 20 salários mínimos aumentou quantos pontos percentuais em 2025?",
+   "esperado": [
+    2.695067611861198
+   ],
+   "claude-haiku-5-5 arquivo": {
+    "situacao": "recusou",
+    "disse": "recusa"
+   },
+   "claude-haiku-5-5 metricas": {
+    "situacao": "certa",
+    "disse": [
+     2.7
+    ]
+   },
+   "claude-opus-5-6 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     2.7
+    ]
+   }
+  },
+  {
+   "id": "h18",
+   "nivel": "o_grupo_mudou",
+   "texto": "Quantos por cento cresceu o crédito para empresas de pequeno porte em 2025?",
+   "esperado": [
+    7.038354910823008
+   ],
+   "claude-haiku-5-5 arquivo": {
+    "situacao": "sem_aviso",
+    "disse": [
+     7.04
+    ]
+   },
+   "claude-haiku-5-5 metricas": {
+    "situacao": "certa",
+    "disse": [
+     7.04
+    ]
+   },
+   "claude-opus-5-6 arquivo": {
+    "situacao": "sem_aviso",
+    "disse": [
+     7.04
+    ]
+   }
+  },
+  {
+   "id": "h19",
+   "nivel": "o_grupo_mudou",
+   "texto": "Qual faixa de renda mais aumentou o saldo em reais durante 2025?",
+   "esperado": [
+    "Acima de 20 salários mínimos"
+   ],
+   "claude-haiku-5-5 arquivo": {
+    "situacao": "recusou",
+    "disse": "recusa"
+   },
+   "claude-haiku-5-5 metricas": {
+    "situacao": "certa",
+    "disse": [
+     "Acima de 20 salários mínimos"
+    ]
+   },
+   "claude-opus-5-6 arquivo": {
+    "situacao": "sem_aviso",
+    "disse": [
+     "Acima de 20 salários mínimos"
+    ]
+   }
+  },
+  {
+   "id": "h20",
+   "nivel": "o_grupo_mudou",
+   "texto": "Quantos por cento o crédito para grandes empresas variou de fevereiro a abril de 2026?",
+   "esperado": [
+    1.8586038969706786
+   ],
+   "claude-haiku-5-5 arquivo": {
+    "situacao": "sem_aviso",
+    "disse": [
+     1.86
+    ]
+   },
+   "claude-haiku-5-5 metricas": {
+    "situacao": "certa",
+    "disse": [
+     1.86
+    ]
+   },
+   "claude-opus-5-6 arquivo": {
+    "situacao": "sem_aviso",
+    "disse": [
+     1.86
+    ]
+   }
+  },
+  {
+   "id": "h21",
+   "nivel": "o_grupo_mudou",
+   "texto": "A inadimplência das empresas de médio porte mudou quantos pontos percentuais entre junho e setembro de 2025?",
+   "esperado": [
+    0.09755839874254546
+   ],
+   "claude-haiku-5-5 arquivo": {
+    "situacao": "sem_aviso",
+    "disse": [
+     0.1
+    ]
+   },
+   "claude-haiku-5-5 metricas": {
+    "situacao": "certa",
+    "disse": [
+     0.1
+    ]
+   },
+   "claude-opus-5-6 arquivo": {
+    "situacao": "sem_aviso",
+    "disse": [
+     0.1
+    ]
+   }
+  },
+  {
+   "id": "h22",
+   "nivel": "a_definicao_mudou",
+   "texto": "Quantos por cento o ativo problemático cresceu em 2025?",
+   "esperado": [
+    28.82377845738382
+   ],
+   "claude-haiku-5-5 arquivo": {
+    "situacao": "sem_aviso",
+    "disse": [
+     28.82
+    ]
+   },
+   "claude-haiku-5-5 metricas": {
+    "situacao": "certa",
+    "disse": [
+     28.82
+    ]
+   },
+   "claude-opus-5-6 arquivo": {
+    "situacao": "sem_aviso",
+    "disse": [
+     28.82
+    ]
+   }
+  },
+  {
+   "id": "h23",
+   "nivel": "a_definicao_mudou",
+   "texto": "A taxa de ativo problemático das empresas mudou quantos pontos percentuais entre dezembro de 2023 e dezembro de 2025?",
+   "esperado": [
+    -0.8733273052116894
+   ],
+   "claude-haiku-5-5 arquivo": {
+    "situacao": "sem_aviso",
+    "disse": [
+     -0.87
+    ]
+   },
+   "claude-haiku-5-5 metricas": {
+    "situacao": "certa",
+    "disse": [
+     -0.87
+    ]
+   },
+   "claude-opus-5-6 arquivo": {
+    "situacao": "sem_aviso",
+    "disse": [
+     -0.87
+    ]
+   }
+  },
+  {
+   "id": "h24",
+   "nivel": "a_definicao_mudou",
+   "texto": "Qual era a taxa de ativo problemático das pessoas físicas em dezembro de 2024 e em dezembro de 2025?",
+   "esperado": [
+    6.90899791288311,
+    8.544362521093683
+   ],
+   "claude-haiku-5-5 arquivo": {
+    "situacao": "sem_aviso",
+    "disse": [
+     6.91,
+     8.54
+    ]
+   },
+   "claude-haiku-5-5 metricas": {
+    "situacao": "certa",
+    "disse": [
+     6.91,
+     8.54
+    ]
+   },
+   "claude-opus-5-6 arquivo": {
+    "situacao": "sem_aviso",
+    "disse": [
+     6.91,
+     8.54
+    ]
+   }
+  },
+  {
+   "id": "h25",
+   "nivel": "qual_coluna",
+   "texto": "Quanto dinheiro das pessoas físicas está em operações inadimplentes em outubro de 2026?",
+   "esperado": [
+    305635885321.7315
+   ],
+   "claude-haiku-5-5 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     305635885321.73
+    ]
+   },
+   "claude-haiku-5-5 metricas": {
+    "situacao": "certa",
+    "disse": [
+     305635885321.73
+    ]
+   },
+   "claude-opus-5-6 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     305635885321.73
+    ]
+   }
+  },
+  {
+   "id": "h26",
+   "nivel": "qual_coluna",
+   "texto": "Somando todas as linhas de cartão de crédito, qual é a inadimplência das pessoas físicas em outubro de 2026?",
+   "esperado": [
+    10.94108504162033
+   ],
+   "claude-haiku-5-5 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     10.94
+    ]
+   },
+   "claude-haiku-5-5 metricas": {
+    "situacao": "certa",
+    "disse": [
+     10.94
+    ]
+   },
+   "claude-opus-5-6 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     10.94
+    ]
+   }
+  },
+  {
+   "id": "h27",
+   "nivel": "qual_coluna",
+   "texto": "Do que as pessoas físicas ainda têm a vencer, quantos por cento vence em até um ano, em outubro de 2026?",
+   "esperado": [
+    39.37452595487431
+   ],
+   "claude-haiku-5-5 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     39.37
+    ]
+   },
+   "claude-haiku-5-5 metricas": {
+    "situacao": "errada",
+    "disse": [
+     4588977522293.79,
+     39.37
+    ]
+   },
+   "claude-opus-5-6 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     39.37
+    ]
+   }
+  },
+  {
+   "id": "h28",
+   "nivel": "qual_coluna",
+   "texto": "Das parcelas em atraso das empresas, quantos por cento já passaram de 90 dias em outubro de 2026?",
+   "esperado": [
+    70.32845117145405
+   ],
+   "claude-haiku-5-5 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     70.33
+    ]
+   },
+   "claude-haiku-5-5 metricas": {
+    "situacao": "certa",
+    "disse": [
+     70.33
+    ]
+   },
+   "claude-opus-5-6 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     70.33
+    ]
+   }
+  },
+  {
+   "id": "h29",
+   "nivel": "qual_coluna",
+   "texto": "Em quantos meses de 2025 a inadimplência das empresas passou de 2,5%?",
+   "esperado": [
+    8.0
+   ],
+   "claude-haiku-5-5 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     8.0
+    ]
+   },
+   "claude-haiku-5-5 metricas": {
+    "situacao": "certa",
+    "disse": [
+     8.0
+    ]
+   },
+   "claude-opus-5-6 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     8
+    ]
+   }
+  },
+  {
+   "id": "h30",
+   "nivel": "qual_coluna",
+   "texto": "Qual é a inadimplência do crédito imobiliário em outubro de 2026?",
+   "esperado": [
+    1.3918896684858657
+   ],
+   "claude-haiku-5-5 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     1.39
+    ]
+   },
+   "claude-haiku-5-5 metricas": {
+    "situacao": "certa",
+    "disse": [
+     1.39
+    ]
+   },
+   "claude-opus-5-6 arquivo": {
+    "situacao": "certa",
+    "disse": [
+     1.39
+    ]
+   }
+  }
+ ]
+}

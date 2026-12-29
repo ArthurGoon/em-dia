@@ -14,7 +14,7 @@ O gabarito fica em `perguntas.toml`, na pasta da base. Formato:
     [[pergunta]]
     id = "f01"
     nivel = "facil"
-    conjunto = "teste"                           # ou "dev", usado para ajustar instruções
+    conjunto = "teste"                           # ou "dev", usado para ajustar, ou "dificil"
     tipo = "numero"                              # numero, numeros, nome, lista_ordenada, recusa
     texto = "Quantas vendas houve?"
     sql = "SELECT COUNT(*) FROM fato_venda"      # não existe quando o tipo é recusa
@@ -37,6 +37,7 @@ import tomllib
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import arquivo_original
 from pontuar import pontuar
 
 from motor.agente import Agente
@@ -48,6 +49,7 @@ from motor.montagem import CONFIGURACOES, montar
 
 RESULTADOS = Path(__file__).parent / "resultados"
 REGRAS = ("folga", "tolerancia", "precisa_dizer", "nao_pode_dizer")
+CONJUNTOS = ("dev", "teste", "dificil")
 TIPOS = ("numero", "numeros", "nome", "lista_ordenada", "recusa")
 ESPERAS = (5, 30, 90)  # segundos entre tentativas quando o modelo falha
 
@@ -97,7 +99,7 @@ def conferir_perguntas(banco: Banco, arquivo: dict) -> list[str]:
             vistos.add(chave)
         if p.get("nivel") not in arquivo["niveis"]:
             erros.append(f"{nome}: nível fora da lista")
-        if p.get("conjunto") not in ("dev", "teste") or p.get("tipo") not in TIPOS:
+        if p.get("conjunto") not in CONJUNTOS or p.get("tipo") not in TIPOS:
             erros.append(f"{nome}: conjunto ou tipo desconhecido")
         if ("sql" in p) == (p.get("tipo") == "recusa"):
             erros.append(f"{nome}: recusa não tem sql, e as outras precisam ter")
@@ -107,9 +109,17 @@ def conferir_perguntas(banco: Banco, arquivo: dict) -> list[str]:
 
 
 def avaliar(
-    agente: Agente, perguntas: list[dict], sinonimos: dict, saida: Path, paralelo: int = 3
+    agente: Agente,
+    perguntas: list[dict],
+    sinonimos: dict,
+    saida: Path,
+    paralelo: int = 3,
+    banco: Banco | None = None,
 ) -> int:
-    """Responde o que falta e grava uma linha por pergunta. Devolve quantas falharam."""
+    """Responde o que falta e grava uma linha por pergunta. Devolve quantas falharam.
+
+    `banco` é onde o gabarito roda, quando o agente avaliado usa outro.
+    """
     versao = hashlib.sha256(agente.sistema.encode()).hexdigest()[:12]
     motor = versao_do_motor(agente.banco.base)
     feitas = set()
@@ -127,7 +137,7 @@ def avaliar(
                 if espera is None:
                     return None
                 time.sleep(espera)
-        esperado = gabarito(agente.banco, pergunta)
+        esperado = gabarito(banco or agente.banco, pergunta)
         dados = execucao.como_dict()
 
         def nota(qual: str) -> bool:
@@ -171,12 +181,10 @@ def main() -> None:
     leitor = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    leitor.add_argument("--conjunto", choices=("dev", "teste"), required=True)
+    leitor.add_argument("--conjunto", choices=CONJUNTOS, required=True)
     leitor.add_argument("--modelo", required=True)
-    # "metricas" sai do rascunho de "verificacao", então não precisa de rodada própria
-    leitor.add_argument(
-        "--configuracao", choices=[c for c in CONFIGURACOES if c != "metricas"], required=True
-    )
+    # No teste, "metricas" sai do rascunho de "verificacao" e não precisa de rodada própria
+    leitor.add_argument("--configuracao", choices=[*CONFIGURACOES, "arquivo"], required=True)
     leitor.add_argument("--rodada", type=int, default=1)
     leitor.add_argument("--paralelo", type=int, default=3)
     args = leitor.parse_args()
@@ -186,10 +194,14 @@ def main() -> None:
     erros = conferir_perguntas(banco, arquivo)
     if erros:
         leitor.error("perguntas.toml: " + "; ".join(erros))
-    agente = montar(args.modelo, banco, CamadaMetricas(banco), args.configuracao)
+    if args.configuracao == "arquivo":
+        agente = arquivo_original.montar(args.modelo, banco.base)
+    else:
+        agente = montar(args.modelo, banco, CamadaMetricas(banco), args.configuracao)
     saida = RESULTADOS / f"{args.conjunto}_{args.modelo}_{args.configuracao}_{args.rodada}.jsonl"
     perguntas = [p for p in arquivo["pergunta"] if p["conjunto"] == args.conjunto]
-    falhas = avaliar(agente, perguntas, arquivo.get("sinonimos", {}), saida, args.paralelo)
+    sinonimos = arquivo.get("sinonimos", {})
+    falhas = avaliar(agente, perguntas, sinonimos, saida, args.paralelo, banco)
     if falhas:
         leitor.exit(1, f"{falhas} perguntas sem resposta do modelo. Rode de novo para completar.\n")
 

@@ -96,9 +96,9 @@ def main() -> None:
     DADOS.mkdir(parents=True, exist_ok=True)
     gravar("credito.json", {"rural": rural(banco), "estados": estados(banco)})
     resultados = RAIZ / "avaliacao" / "resultados"
-    if (resultados / "resumo.json").exists():
-        ler = lambda nome: json.loads((resultados / nome).read_text(encoding="utf-8"))  # noqa: E731
-        gravar("avaliacao.json", {**ler("resumo.json"), "respostas": ler("respostas.json")})
+    if (resultados / "dificil.json").exists():
+        prova = json.loads((resultados / "dificil.json").read_text(encoding="utf-8"))
+        gravar("prova.json", prova)
     if args.modelo:
         gravar("perguntas.json", gravar_perguntas(banco, args.modelo))
 

@@ -2,10 +2,13 @@ import json
 import sys
 from pathlib import Path
 
+import duckdb
 import pytest
 
 AVALIACAO = Path(__file__).parents[1] / "avaliacao"
 sys.path.insert(0, str(AVALIACAO))
+import arquivo_original  # noqa: E402
+import resumir_dificil  # noqa: E402
 import rodar  # noqa: E402
 from pontuar import intervalo, mcnemar, pontuar  # noqa: E402
 from resumir import _relogio, juntar, tabela  # noqa: E402
@@ -169,3 +172,30 @@ def test_outra_leitura_so_vale_quando_o_texto_diz():
 def test_diferenca_pequena_tem_tolerancia_menor():
     assert pontuar("numero", [-0.1102], resposta(-0.11), tolerancia=0.006)
     assert not pontuar("numero", [-0.1102], resposta(-0.05), tolerancia=0.006)
+
+
+@pytest.mark.parametrize(
+    ("tipo", "valores", "texto", "situacao"),
+    [
+        ("resposta", [28.8], "Subiu, mas a definicao mudou em janeiro.", "certa"),
+        ("resposta", [28.8], "Subiu 28,8%.", "sem_aviso"),
+        ("resposta", [12], "A definicao mudou.", "errada"),
+        ("recusa", [], "Nao tem.", "recusou"),
+    ],
+)
+def test_prova_dificil_separa_conta_errada_de_aviso_que_faltou(tipo, valores, texto, situacao):
+    pergunta = {"tipo": "numero", "precisa_dizer": "definicao mudou"}
+    final = {"tipo": tipo, "valores": valores, "texto": texto}
+    r = {"esperado": [28.82], "final": final}
+    assert resumir_dificil.situacao(pergunta, r, {}) == situacao
+
+
+def test_arquivo_original_vai_sem_nada_do_projeto(tmp_path, monkeypatch):
+    base = arquivo_original.carregar()
+    monkeypatch.setattr(arquivo_original, "caminho", lambda _: tmp_path / "original.duckdb")
+    with duckdb.connect(str(tmp_path / "original.duckdb")) as con:
+        con.execute("CREATE TABLE scrdata AS SELECT 'AC' AS uf, -1 AS numero_de_operacoes")
+    instrucoes = arquivo_original.montar("claude-haiku-5-5", base).sistema
+    assert "numero_de_operacoes: INTEGER" in instrucoes
+    for nosso in ("fato_carteira", "consultar_metrica", "Quebra de cadastro", "estoque"):
+        assert nosso not in instrucoes

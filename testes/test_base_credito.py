@@ -162,4 +162,4 @@ def test_perguntas_bem_escritas(credito):
     arquivo = rodar.ler_perguntas(credito.base)
     erros = [e for e in rodar.conferir_perguntas(credito, arquivo) if "não devolve nada" not in e]
     assert erros == []
-    assert {p["conjunto"] for p in arquivo["pergunta"]} == {"dev", "teste"}
+    assert {p["conjunto"] for p in arquivo["pergunta"]} == {"dev", "teste", "dificil"}

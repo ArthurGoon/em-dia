@@ -8,15 +8,30 @@
 
 Um modelo de linguagem escolhe uma métrica pronta ou escreve o SQL, o código confere se a consulta pode rodar e o resultado volta com a conta à mostra.
 
-## Em três números
+## Em números
 
 - **14,3 milhões de linhas** do Banco Central, com os totais comparados às séries oficiais em 46 meses.
-- **39 de 40** perguntas de teste certas com o modelo mais barato, a US$ 0,61 por mil perguntas. O mais caro acertou as 40, a US$ 11,25.
-- **7 de 7** perguntas sem resposta na base foram recusadas.
+- **18 regras de qualidade** conferem a base. Se uma falha, a montagem para e nada é publicado.
+- **29 de 30** perguntas com pegadinha certas com o modelo mais barato. O mesmo modelo, só com o arquivo original do Banco Central, acertou 17.
+- **39 de 40** perguntas comuns certas, a US$ 0,61 por mil. As 7 que a base não responde foram recusadas.
 
 **A decisão que saiu daí:** pedir ao modelo que revise a própria resposta parecia prudente. Encareceu cada pergunta de 54% a 103% e não consertou nenhuma. Ficou desligada.
 
-O teste ficou fácil para estes modelos, e as diferenças entre eles cabem no acaso. A tabela completa, a regra da nota e os limites estão em [avaliacao](avaliacao/README.md).
+## O que a base pronta resolve
+
+O mesmo agente fez a mesma prova de duas formas: com o que está aqui e só com o arquivo do Banco Central.
+
+| 30 perguntas com pegadinha | Certas | Conta certa, sem o aviso | Erradas ou recusadas | US$ por mil |
+|---|---:|---:|---:|---:|
+| Haiku 5.5, só com o arquivo | 17 | 6 | 7 | 2,58 |
+| Opus 5.6, só com o arquivo | 23 | 7 | 0 | 40,69 |
+| **Haiku 5.5, com a base pronta** | **29** | **0** | **1** | **0,89** |
+
+- **O código -1.** No arquivo, ele quer dizer "quantidade não informada". O modelo barato tratou o -1 como quantidade de verdade e chegou a R$ 89 mil por operação de empresa. O certo é R$ 74 mil.
+- **A coluna com outro nome.** A faixa de renda das pessoas fica em `porte`. O modelo barato respondeu que a base não tinha renda.
+- **O que nenhum modelo adivinha.** A definição de ativo problemático mudou em janeiro de 2025, e as faixas de renda e de porte trocaram de clientes em 2025 e 2026. Oito perguntas dependiam desse aviso: só com o arquivo, o modelo caro avisou em uma.
+
+Como a prova foi feita, a tabela das 40 perguntas comuns e os limites estão em [avaliacao](avaliacao/README.md).
 
 ## O que os dados mostram
 

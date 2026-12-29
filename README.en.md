@@ -8,13 +8,28 @@
 
 A language model picks a predefined metric or writes the SQL, the code decides whether the query may run, and the result comes back with the calculation in view.
 
-## In three numbers
+## In numbers
 
 - **14.3 million rows** from the Central Bank of Brazil, with totals compared to the official series over 46 months.
-- **39 of 40** test questions right with the cheapest model, at **US$ 0.61** per thousand questions. The most expensive got 40, at US$ 11.25.
-- **7 of 7** questions the data cannot answer were refused.
+- **18 data quality rules** check the database. If one fails, the build stops and nothing is published.
+- **29 of 30** tricky questions right with the cheapest model. The same model, given only the original Central Bank file, got 17.
+- **39 of 40** ordinary questions right, at US$ 0.61 per thousand. The 7 the data cannot answer were refused.
 
-The test turned out easy for these models, 11 of the 40 questions resemble a tuning question, and the differences between models are within chance.
+## What the prepared database adds
+
+The same agent took the same exam twice: with what is in this repository, and with only the Central Bank file.
+
+| 30 tricky questions | Right | Right number, missing caveat | Wrong or refused | US$ per thousand |
+|---|---:|---:|---:|---:|
+| Haiku 5.5, file only | 17 | 6 | 7 | 2.58 |
+| Opus 5.6, file only | 23 | 7 | 0 | 40.69 |
+| **Haiku 5.5, prepared database** | **29** | **0** | **1** | **0.89** |
+
+- **The -1 code.** In the file it means "count not reported". The cheap model took -1 as a real count and got R$ 89,000 per business loan. The right value is R$ 74,000.
+- **A column under another name.** Personal income bands are in `porte` (size). The cheap model said the data had no income.
+- **What no model can guess.** The definition of problem assets changed in January 2025, and borrowers moved between income and company-size bands in 2025 and 2026. Eight questions depended on that caveat: with only the file, the expensive model gave it once.
+
+The 30 questions target the points where this data misleads. They were written, and their answers fixed, before any model saw them.
 
 ## The decision: no second check
 
@@ -38,7 +53,7 @@ Default here is the full balance of loans with an installment more than 90 days 
 
 ## How it is scored
 
-The returned value is compared by code with a known answer. The 66 answers that are a number or a name were recomputed in plain Python from the original files, and both paths agree. Other numbers in the text are not checked, and any refusal of an unanswerable question counts as right. Each question ran once.
+The returned value is compared by code with a known answer. The 96 answers that are a number or a name were recomputed in plain Python from the original files, and both paths agree. Other numbers in the text are not checked, and any refusal of an unanswerable question counts as right. Each ordinary question ran once.
 
 Three rules changed after the answers were in and were reapplied to every model: how the mandatory caveat is recognized, accepting either December or the twelve months when a question says "the year", and a tighter tolerance for small differences. They added one right answer to 4 of the 12 scores in the table.
 

@@ -310,15 +310,11 @@ function fila({ datas, nomes }) {
 
 // ---------- 5. a prova ----------
 
-const ETAPAS = {
-  esquema: 'Só as tabelas',
-  glossario: 'Com as definições',
-  metricas: 'Com as contas prontas',
-  verificacao: 'Com segunda leitura',
-};
-const TAMANHOS = [['haiku', 'Modelo pequeno'], ['sonnet', 'Modelo médio'], ['opus', 'Modelo grande']];
-
-const recusa = (valor) => valor === 'recusa' || valor === 'recusar';
+const ETAPAS = [
+  ['claude-haiku-5-5 arquivo', 'Modelo pequeno, só com o arquivo'],
+  ['claude-opus-5-6 arquivo', 'Modelo grande, só com o arquivo'],
+  ['claude-haiku-5-5 metricas', 'Modelo pequeno, com a base pronta'],
+];
 
 function dito(valor) {
   if (valor === 'falha' || valor == null) return 'não chegou a uma resposta';
@@ -331,88 +327,67 @@ function dito(valor) {
   }).join(', ');
 }
 
-function prova({ modelos, respostas, pares: pareado }) {
+function prova({ rodadas, respostas }) {
   const vaga = $('#vaga-4');
-  const ids = TAMANHOS.flatMap(([parte, nome]) => Object.keys(modelos).filter((m) => m.includes(parte)).map((m) => [m, nome]));
-  for (const m of Object.keys(modelos)) if (!ids.some(([id]) => id === m)) ids.push([m, m]);
-  const atual = { modelo: '', etapa: '', aberta: null };
-  const lista = () => respostas[atual.modelo];
-  const errou = (r) => r[atual.etapa] && !r[atual.etapa].certo;
+  const existem = ETAPAS.filter(([e]) => rodadas[e]);
+  const fica = existem.at(-1)[0];
+  const atual = { etapa: '', aberta: null };
+  const lista = () => respostas;
+  const errou = (r) => r[atual.etapa] && r[atual.etapa].situacao !== 'certa';
   const grade = (largura, n) => {
     const colunas = largura / n >= 22 ? n : Math.max(5, Math.floor(largura / 26 / 5) * 5);
     return [colunas, Math.ceil(n / colunas)];
+  };
+  const VEREDITO = {
+    certa: (d) => `Acertou: ${dito(d.disse)}`,
+    recusou: () => 'Errou: disse que a base não tinha a resposta, e tinha',
+    sem_aviso: () => 'Errou: fez a conta certa e não avisou o que muda a leitura',
+    errada: (d, r) => (d.disse.length > r.esperado.length
+      ? `Errou: respondeu ${dito(d.disse)}, e a pergunta pedia uma coisa só`
+      : `Errou: ${dito(d.disse)}`),
   };
   let tocada = false;
 
   function detalhar() {
     const r = atual.aberta;
     const caixa = $('.detalhe');
-    [...vaga.children].forEach((no, i) => no.setAttribute('aria-pressed', lista()[i] === r));
+    [...vaga.children].forEach((no, i) => no.setAttribute('aria-pressed', respostas[i] === r));
     if (!r) return caixa.replaceChildren(elemento('p', 'Cada barra é uma pergunta com resposta conhecida. Toque em uma.'));
     const d = r[atual.etapa];
     return caixa.replaceChildren(
       elemento('p', r.texto, 'pedido'),
-      elemento('p', `Certo: ${recusa(r.esperado) ? 'recusar, porque a base não traz esse dado' : dito(r.esperado)}`),
-      elemento('p', d.certo ? `Acertou: ${recusa(d.disse) ? 'recusou' : dito(d.disse)}`
-        : recusa(d.disse) ? 'Errou: recusou, e a base tinha a resposta'
-        : dito(d.disse) === dito(r.esperado) ? 'Errou: fez a conta certa e não avisou o que muda a leitura'
-        : `Errou: ${dito(d.disse)}`, d.certo ? '' : 'erro'),
+      elemento('p', `Certo: ${dito(r.esperado)}`),
+      elemento('p', VEREDITO[d.situacao](d, r), d.situacao === 'certa' ? '' : 'erro'),
     );
   }
   function etapa(chave, tocou) {
     tocada ||= tocou;
     atual.etapa = chave;
-    vaga.replaceChildren(...lista().map((r) => {
+    vaga.replaceChildren(...respostas.map((r) => {
       const no = elemento('button');
       no.type = 'button';
       no.setAttribute('aria-label', `${errou(r) ? 'Errou' : 'Acertou'}: ${r.texto}`);
       no.addEventListener('click', () => { tocada = true; atual.aberta = r; detalhar(); });
       return no;
     }));
-    const [colunas] = grade(vaga.clientWidth, lista().length);
+    const [colunas] = grade(vaga.clientWidth, respostas.length);
     vaga.style.setProperty('--colunas', colunas);
-    if (!atual.aberta || !errou(atual.aberta)) atual.aberta = lista().find(errou) ?? atual.aberta;
+    if (!atual.aberta || !errou(atual.aberta)) atual.aberta = respostas.find(errou) ?? atual.aberta;
     detalhar();
     estado[4] = chave;
     feixe.mudou();
   }
-  // a versão que ficou: com as contas prontas, sem a segunda leitura
-  const usada = (id) => modelos[id].metricas ?? Object.values(modelos[id]).at(-1);
-  const custo = (id) => usada(id).custo_por_pergunta_usd;
-  const base = ids.reduce((a, [id]) => (custo(id) < custo(a) ? id : a), ids[0][0]);
-  const vezes = (id) => Math.round(custo(id) / custo(base));
-
-  function modelo(id, tocou) {
-    tocada ||= tocou;
-    atual.modelo = id;
-    atual.aberta = null;
-    const existem = Object.keys(ETAPAS).filter((e) => modelos[id][e]);
-    const fica = existem.includes('metricas') ? 'metricas' : existem.at(-1);
-    $('#t4').textContent = `${usada(id).total} perguntas na prova. ${usada(id).certas} certas.`;
-    const marcar = escolher($('.etapas'), existem.map((e) => [e, ETAPAS[e], `${modelos[id][e].certas} de ${modelos[id][e].total}`]), etapa);
-    marcar(tocou || parado ? fica : existem[0]);
-    if (!tocou) {
-      quandoAparecer(vaga, () => existem.slice(1, existem.indexOf(fica) + 1).forEach((e, i) => setTimeout(() => tocada || marcar(e), 1400 + i * 1300)));
-    }
+  const placar = (e) => rodadas[e][0];
+  const marcar = escolher($('.etapas'), existem.map(([e, nome]) => [e, nome, `${placar(e).certa} de ${placar(e).total}`]), etapa);
+  marcar(parado ? fica : existem[0][0]);
+  quandoAparecer(vaga, () => existem.slice(1).forEach(([e], i) => setTimeout(() => tocada || marcar(e), 1800 + i * 1800)));
+  const grande = rodadas['claude-opus-5-6 arquivo'];
+  if (grande) {
+    const vezes = Math.round(grande[0].custo_por_mil_usd / placar(fica).custo_por_mil_usd);
+    $('#ressalva').textContent = `Base pronta são os mesmos dados limpos, com cada coluna explicada e cada conta definida. O modelo grande, sem ela, custa ${vezes} vezes o preço.`;
   }
-  function ressalva() {
-    const caro = ids.reduce((a, [id]) => (custo(id) > custo(a) ? id : a), ids[0][0]);
-    const nomes = Object.fromEntries(ids);
-    const partes = [];
-    const [certas, total] = usada(base).recusas_certas ?? [];
-    if (total) partes.push(`O ${nomes[base].toLowerCase()} recusou ${certas === total ? `as ${total}` : `${certas} das ${total}`} perguntas sem resposta na base.`);
-    if (caro !== base) partes.push(`O ${nomes[caro].toLowerCase()} acertou ${usada(caro).certas} e custa ${vezes(caro)} vezes o preço.`);
-    const pares = ids.map(([id]) => pareado?.[id]?.['metricas para verificacao']);
-    if (pares.every((p) => p && p.consertou === 0)) partes.push('A segunda leitura encarecia e não consertou nenhuma resposta: ficou desligada.');
-    if (ids.every(([id]) => usada(id).certas / usada(id).total > 0.9)) partes.push('A prova ficou fácil para eles, e diferenças assim cabem no acaso.');
-    $('#ressalva').textContent = partes.join(' ');
-  }
-  const marcarModelo = escolher($('.modelos'), ids, modelo);
-  if (ids.length < 2) $('.modelos').hidden = true;
-  marcarModelo(base);
-  ressalva();
   new ResizeObserver(() => {
-    const [colunas, linhas] = grade(vaga.clientWidth, lista().length);
+    const [colunas, linhas] = grade(vaga.clientWidth, respostas.length);
     vaga.style.setProperty('--colunas', colunas);
     vaga.style.setProperty('--linhas', linhas);
   }).observe(vaga);
@@ -438,7 +413,7 @@ function prova({ modelos, respostas, pares: pareado }) {
 
 // ---------- montagem ----------
 
-const [perguntas, credito, avaliacao] = await Promise.all(['perguntas', 'credito', 'avaliacao'].map((n) => ler(n).catch(() => null)));
+const [perguntas, credito, exame] = await Promise.all(['perguntas', 'credito', 'prova'].map((n) => ler(n).catch(() => null)));
 const formas = [parada, (vaga) => codigo(vaga, estado[1]), parada, parada, parada, (vaga) => codigo(vaga)];
 function montar(i, dados, fazer) {
   try {
@@ -453,9 +428,9 @@ function montar(i, dados, fazer) {
 montar(1, perguntas, agente);
 montar(2, credito?.rural, campo);
 montar(3, credito?.estados, fila);
-montar(4, avaliacao, prova);
+montar(4, exame, prova);
 
-const barrasPrecisas = Math.max(100, ...Object.values(avaliacao?.respostas ?? {}).map((r) => r.length));
+const barrasPrecisas = Math.max(100, exame?.respostas.length ?? 0);
 feixe = montarFeixe($('.mundo'), $('.feixe'), formas.map((_, i) => ({ vaga: $(`#vaga-${i}`), forma: (m) => formas[i](m) })), { parado, quantas: barrasPrecisas });
 
 // a primeira tela já vem escrita; o arquivo grande chega depois e liga as lacunas

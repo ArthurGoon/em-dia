@@ -1,9 +1,10 @@
-# 80 perguntas que uma gerência de crédito faria, com resposta certa escrita à mão em SQL.
+# 110 perguntas que uma gerência de crédito faria, com resposta certa escrita à mão em SQL.
 # Nenhum gabarito usa a camada de métricas. `conferir_gabarito.py` refaz cada um em Python, a
 # partir dos arquivos originais do Banco Central, sem passar pelo pipeline.
-# dev serviu para ajustar instruções; teste só foi usado na avaliação final.
+# dev serviu para ajustar instruções; teste só foi usado na avaliação final. dificil são 30
+# perguntas em que esta base engana, escritas e conferidas antes de qualquer modelo responder.
 
-niveis = ["direta", "analise", "armadilha", "sem_resposta"]
+niveis = ["direta", "analise", "armadilha", "sem_resposta", "taxa_ou_valor", "contagem_que_falta", "saldo_nao_se_soma", "o_grupo_mudou", "a_definicao_mudou", "qual_coluna"]
 
 [sinonimos]
 "acre" = "ac"
@@ -1097,3 +1098,427 @@ conjunto = "teste"
 tipo = "recusa"
 texto = "Quanto os bancos lançaram como prejuízo em 2025?"
 nota = "A base não traz as baixas para prejuízo."
+
+[[pergunta]]
+id = "h01"
+nivel = "taxa_ou_valor"
+conjunto = "dificil"
+tipo = "nome"
+texto = "Qual região do país tem a maior inadimplência?"
+sql = """
+SELECT u.regiao
+FROM fato_carteira AS f JOIN dim_uf AS u USING (uf)
+WHERE f.data_base=DATE '2026-10-31'
+GROUP BY 1
+ORDER BY 100.0*SUM(f.carteira_inadimplida)/SUM(f.carteira_ativa) DESC LIMIT 1"""
+
+[[pergunta]]
+id = "h02"
+nivel = "taxa_ou_valor"
+conjunto = "dificil"
+tipo = "nome"
+texto = "Em que tipo de instituição a inadimplência das pessoas físicas é maior?"
+sql = """
+SELECT f.segmento
+FROM fato_carteira AS f JOIN dim_cliente AS c USING (id_cliente)
+WHERE f.data_base=DATE '2026-10-31' AND c.cliente='PF'
+GROUP BY 1
+ORDER BY 100.0*SUM(f.carteira_inadimplida)/SUM(f.carteira_ativa) DESC LIMIT 1"""
+
+[[pergunta]]
+id = "h03"
+nivel = "taxa_ou_valor"
+conjunto = "dificil"
+tipo = "lista_ordenada"
+texto = "Quais são os três estados com maior inadimplência entre as empresas, do maior para o menor?"
+sql = """
+SELECT f.uf
+FROM fato_carteira AS f JOIN dim_cliente AS c USING (id_cliente)
+WHERE f.data_base=DATE '2026-10-31' AND c.cliente='PJ'
+GROUP BY 1
+ORDER BY 100.0*SUM(f.carteira_inadimplida)/SUM(f.carteira_ativa) DESC LIMIT 3"""
+
+[[pergunta]]
+id = "h04"
+nivel = "taxa_ou_valor"
+conjunto = "dificil"
+tipo = "nome"
+texto = "Entre os setores com mais de R$ 1 bilhão em crédito, qual tem a maior inadimplência?"
+sql = """
+SELECT c.setor
+FROM fato_carteira AS f JOIN dim_cliente AS c USING (id_cliente)
+WHERE f.data_base=DATE '2026-10-31' AND c.cliente='PJ'
+GROUP BY 1 HAVING SUM(f.carteira_ativa)>1e9
+ORDER BY 100.0*SUM(f.carteira_inadimplida)/SUM(f.carteira_ativa) DESC LIMIT 1"""
+
+[[pergunta]]
+id = "h05"
+nivel = "taxa_ou_valor"
+conjunto = "dificil"
+tipo = "nome"
+texto = "Qual porte de empresa tem a maior inadimplência?"
+sql = """
+SELECT c.porte
+FROM fato_carteira AS f JOIN dim_cliente AS c USING (id_cliente)
+WHERE f.data_base=DATE '2026-10-31' AND c.cliente='PJ'
+GROUP BY 1
+ORDER BY 100.0*SUM(f.carteira_inadimplida)/SUM(f.carteira_ativa) DESC LIMIT 1"""
+
+[[pergunta]]
+id = "h06"
+nivel = "taxa_ou_valor"
+conjunto = "dificil"
+tipo = "nome"
+texto = "Qual estado tem a menor inadimplência?"
+sql = """
+SELECT f.uf
+FROM fato_carteira AS f
+WHERE f.data_base=DATE '2026-10-31'
+GROUP BY 1
+ORDER BY 100.0*SUM(f.carteira_inadimplida)/SUM(f.carteira_ativa) LIMIT 1"""
+
+[[pergunta]]
+id = "h07"
+nivel = "taxa_ou_valor"
+conjunto = "dificil"
+tipo = "nome"
+texto = "Qual ocupação das pessoas físicas tem a menor inadimplência?"
+sql = """
+SELECT c.ocupacao
+FROM fato_carteira AS f JOIN dim_cliente AS c USING (id_cliente)
+WHERE f.data_base=DATE '2026-10-31' AND c.cliente='PF'
+GROUP BY 1
+ORDER BY 100.0*SUM(f.carteira_inadimplida)/SUM(f.carteira_ativa) LIMIT 1"""
+
+[[pergunta]]
+id = "h08"
+nivel = "contagem_que_falta"
+conjunto = "dificil"
+tipo = "numero"
+texto = "Em média, qual é o valor de uma operação de crédito de empresa em outubro de 2026?"
+folga = 0.005
+sql = """
+SELECT SUM(f.carteira_ativa) FILTER(f.operacoes IS NOT NULL)/SUM(f.operacoes)
+FROM fato_carteira AS f JOIN dim_cliente AS c USING (id_cliente)
+WHERE f.data_base=DATE '2026-10-31' AND c.cliente='PJ'"""
+
+[[pergunta]]
+id = "h09"
+nivel = "contagem_que_falta"
+conjunto = "dificil"
+tipo = "numero"
+texto = "Quantas operações de arrendamento havia em outubro de 2026?"
+folga = 0.005
+sql = """
+SELECT SUM(f.operacoes)
+FROM fato_carteira AS f JOIN dim_credito AS k USING (id_credito)
+WHERE f.data_base=DATE '2026-10-31' AND k.modalidade='Operações de arrendamento'"""
+
+[[pergunta]]
+id = "h10"
+nivel = "contagem_que_falta"
+conjunto = "dificil"
+tipo = "numero"
+texto = "Quantas operações os bancos de desenvolvimento e agências de fomento tinham com empresas em outubro de 2026?"
+folga = 0.005
+sql = """
+SELECT SUM(f.operacoes)
+FROM fato_carteira AS f JOIN dim_cliente AS c USING (id_cliente)
+WHERE f.data_base=DATE '2026-10-31' AND c.cliente='PJ' AND f.segmento='Desenvolvimento/Fomento'"""
+
+[[pergunta]]
+id = "h11"
+nivel = "contagem_que_falta"
+conjunto = "dificil"
+tipo = "numero"
+texto = "Quanto do saldo das empresas do Acre está em registros em que o Banco Central não informa quantas operações são, em por cento, em outubro de 2026?"
+sql = """
+SELECT 100.0*SUM(f.carteira_ativa) FILTER(f.operacoes IS NULL)/SUM(f.carteira_ativa)
+FROM fato_carteira AS f JOIN dim_cliente AS c USING (id_cliente)
+WHERE f.data_base=DATE '2026-10-31' AND c.cliente='PJ' AND f.uf='AC'"""
+
+[[pergunta]]
+id = "h12"
+nivel = "saldo_nao_se_soma"
+conjunto = "dificil"
+tipo = "numero"
+texto = "Quanto as pessoas físicas deviam em 2024?"
+folga = 0.005
+tambem_vale = [3806246400320.97]  # a conta sobre todos os meses, se o texto disser
+leitura = "media|12 meses|doze meses|saldos mensais|soma(ndo|ou|r)? (os|as|todos os) (saldos|meses|doze|12)|ao longo d"
+sql = """
+SELECT SUM(f.carteira_ativa)
+FROM fato_carteira AS f JOIN dim_cliente AS c USING (id_cliente)
+WHERE c.cliente='PF' AND f.data_base=DATE '2024-12-31'"""
+
+[[pergunta]]
+id = "h13"
+nivel = "saldo_nao_se_soma"
+conjunto = "dificil"
+tipo = "numero"
+texto = "Qual foi a inadimplência das pessoas físicas no primeiro semestre de 2025?"
+tambem_vale = [4.23]  # a conta sobre todos os meses, se o texto disser
+leitura = "media|12 meses|doze meses|saldos mensais|soma(ndo|ou|r)? (os|as|todos os) (saldos|meses|doze|12)|ao longo d"
+sql = """
+SELECT 100.0*SUM(f.carteira_inadimplida)/SUM(f.carteira_ativa)
+FROM fato_carteira AS f JOIN dim_cliente AS c USING (id_cliente)
+WHERE c.cliente='PF' AND f.data_base=DATE '2025-06-30'"""
+
+[[pergunta]]
+id = "h14"
+nivel = "saldo_nao_se_soma"
+conjunto = "dificil"
+tipo = "numero"
+texto = "Quanto dinheiro estava em operações inadimplentes do crédito rural em 2025?"
+folga = 0.005
+tambem_vale = [27885629767.06]  # a conta sobre todos os meses, se o texto disser
+leitura = "media|12 meses|doze meses|saldos mensais|soma(ndo|ou|r)? (os|as|todos os) (saldos|meses|doze|12)|ao longo d"
+sql = """
+SELECT SUM(f.carteira_inadimplida)
+FROM fato_carteira AS f JOIN dim_credito AS k USING (id_credito)
+WHERE k.modalidade='Financiamentos rurais' AND f.data_base=DATE '2025-12-31'"""
+
+[[pergunta]]
+id = "h15"
+nivel = "saldo_nao_se_soma"
+conjunto = "dificil"
+tipo = "numeros"
+texto = "Qual era a carteira de crédito em cada trimestre de 2025?"
+folga = 0.005
+sql = """
+SELECT SUM(f.carteira_ativa)
+FROM fato_carteira AS f
+WHERE f.data_base IN (DATE '2025-03-31',DATE '2025-06-30',DATE '2025-09-30',DATE '2025-12-31')
+GROUP BY f.data_base
+ORDER BY f.data_base"""
+
+[[pergunta]]
+id = "h16"
+nivel = "saldo_nao_se_soma"
+conjunto = "dificil"
+tipo = "numero"
+texto = "Quanto a carteira das empresas cresceu em 2025, em reais?"
+folga = 0.005
+sql = """
+SELECT (
+SELECT SUM(f.carteira_ativa)
+FROM fato_carteira AS f JOIN dim_cliente AS c USING (id_cliente)
+WHERE c.cliente='PJ' AND f.data_base=DATE '2025-12-31'
+)-(
+SELECT SUM(f.carteira_ativa)
+FROM fato_carteira AS f JOIN dim_cliente AS c USING (id_cliente)
+WHERE c.cliente='PJ' AND f.data_base=DATE '2024-12-31'
+)"""
+
+[[pergunta]]
+id = "h17"
+nivel = "o_grupo_mudou"
+conjunto = "dificil"
+tipo = "numero"
+texto = "A inadimplência de quem ganha mais de 20 salários mínimos aumentou quantos pontos percentuais em 2025?"
+precisa_dizer = "mesmo grupo|mesm[ao]s (empresas|pessoas|clientes)|quebra|(trocar|mudar|migrar)am de (faixa|porte|categoria)|reclassific|cadastr|composicao|nao (e|sao|era|eram|ser|serem|seja|sejam) (exatamente |bem |necessariamente )?(o|a|os|as) mesm|grupos? diferentes?"
+nao_pode_dizer = "(redefini|reclassifica|mudou|mudanca|alter|revis)[a-z]* (feita |oficial )?(pelo|do) banco central|banco central (redefin|reclassific|mudou|alterou|revis)"
+sql = """
+SELECT (
+SELECT 100.0*SUM(f.carteira_inadimplida)/SUM(f.carteira_ativa)
+FROM fato_carteira AS f JOIN dim_cliente AS c USING (id_cliente)
+WHERE c.porte='Acima de 20 salários mínimos' AND f.data_base=DATE '2025-12-31'
+)-(
+SELECT 100.0*SUM(f.carteira_inadimplida)/SUM(f.carteira_ativa)
+FROM fato_carteira AS f JOIN dim_cliente AS c USING (id_cliente)
+WHERE c.porte='Acima de 20 salários mínimos' AND f.data_base=DATE '2024-12-31'
+)"""
+
+[[pergunta]]
+id = "h18"
+nivel = "o_grupo_mudou"
+conjunto = "dificil"
+tipo = "numero"
+texto = "Quantos por cento cresceu o crédito para empresas de pequeno porte em 2025?"
+precisa_dizer = "mesmo grupo|mesm[ao]s (empresas|pessoas|clientes)|quebra|(trocar|mudar|migrar)am de (faixa|porte|categoria)|reclassific|cadastr|composicao|nao (e|sao|era|eram|ser|serem|seja|sejam) (exatamente |bem |necessariamente )?(o|a|os|as) mesm|grupos? diferentes?"
+nao_pode_dizer = "(redefini|reclassifica|mudou|mudanca|alter|revis)[a-z]* (feita |oficial )?(pelo|do) banco central|banco central (redefin|reclassific|mudou|alterou|revis)"
+sql = """
+SELECT 100.0*((
+SELECT SUM(f.carteira_ativa)
+FROM fato_carteira AS f JOIN dim_cliente AS c USING (id_cliente)
+WHERE c.porte='Pequeno' AND f.data_base=DATE '2025-12-31'
+)/(
+SELECT SUM(f.carteira_ativa)
+FROM fato_carteira AS f JOIN dim_cliente AS c USING (id_cliente)
+WHERE c.porte='Pequeno' AND f.data_base=DATE '2024-12-31'
+)-1)"""
+
+[[pergunta]]
+id = "h19"
+nivel = "o_grupo_mudou"
+conjunto = "dificil"
+tipo = "nome"
+texto = "Qual faixa de renda mais aumentou o saldo em reais durante 2025?"
+precisa_dizer = "mesmo grupo|mesm[ao]s (empresas|pessoas|clientes)|quebra|(trocar|mudar|migrar)am de (faixa|porte|categoria)|reclassific|cadastr|composicao|nao (e|sao|era|eram|ser|serem|seja|sejam) (exatamente |bem |necessariamente )?(o|a|os|as) mesm|grupos? diferentes?"
+nao_pode_dizer = "(redefini|reclassifica|mudou|mudanca|alter|revis)[a-z]* (feita |oficial )?(pelo|do) banco central|banco central (redefin|reclassific|mudou|alterou|revis)"
+sql = """
+SELECT c.porte
+FROM fato_carteira AS f JOIN dim_cliente AS c USING (id_cliente)
+WHERE c.cliente='PF' AND f.data_base IN (DATE '2024-12-31',DATE '2025-12-31')
+GROUP BY 1
+ORDER BY SUM(CASE WHEN f.data_base=DATE '2025-12-31' THEN f.carteira_ativa ELSE -f.carteira_ativa END) DESC LIMIT 1"""
+
+[[pergunta]]
+id = "h20"
+nivel = "o_grupo_mudou"
+conjunto = "dificil"
+tipo = "numero"
+texto = "Quantos por cento o crédito para grandes empresas variou de fevereiro a abril de 2026?"
+precisa_dizer = "mesmo grupo|mesm[ao]s (empresas|pessoas|clientes)|quebra|(trocar|mudar|migrar)am de (faixa|porte|categoria)|reclassific|cadastr|composicao|nao (e|sao|era|eram|ser|serem|seja|sejam) (exatamente |bem |necessariamente )?(o|a|os|as) mesm|grupos? diferentes?"
+nao_pode_dizer = "(redefini|reclassifica|mudou|mudanca|alter|revis)[a-z]* (feita |oficial )?(pelo|do) banco central|banco central (redefin|reclassific|mudou|alterou|revis)"
+sql = """
+SELECT 100.0*((
+SELECT SUM(f.carteira_ativa)
+FROM fato_carteira AS f JOIN dim_cliente AS c USING (id_cliente)
+WHERE c.porte='Grande' AND f.data_base=DATE '2026-04-30'
+)/(
+SELECT SUM(f.carteira_ativa)
+FROM fato_carteira AS f JOIN dim_cliente AS c USING (id_cliente)
+WHERE c.porte='Grande' AND f.data_base=DATE '2026-02-28'
+)-1)"""
+
+[[pergunta]]
+id = "h21"
+nivel = "o_grupo_mudou"
+conjunto = "dificil"
+tipo = "numero"
+texto = "A inadimplência das empresas de médio porte mudou quantos pontos percentuais entre junho e setembro de 2025?"
+precisa_dizer = "mesmo grupo|mesm[ao]s (empresas|pessoas|clientes)|quebra|(trocar|mudar|migrar)am de (faixa|porte|categoria)|reclassific|cadastr|composicao|nao (e|sao|era|eram|ser|serem|seja|sejam) (exatamente |bem |necessariamente )?(o|a|os|as) mesm|grupos? diferentes?"
+nao_pode_dizer = "(redefini|reclassifica|mudou|mudanca|alter|revis)[a-z]* (feita |oficial )?(pelo|do) banco central|banco central (redefin|reclassific|mudou|alterou|revis)"
+sql = """
+SELECT (
+SELECT 100.0*SUM(f.carteira_inadimplida)/SUM(f.carteira_ativa)
+FROM fato_carteira AS f JOIN dim_cliente AS c USING (id_cliente)
+WHERE c.porte='Médio' AND f.data_base=DATE '2025-09-30'
+)-(
+SELECT 100.0*SUM(f.carteira_inadimplida)/SUM(f.carteira_ativa)
+FROM fato_carteira AS f JOIN dim_cliente AS c USING (id_cliente)
+WHERE c.porte='Médio' AND f.data_base=DATE '2025-06-30'
+)"""
+
+[[pergunta]]
+id = "h22"
+nivel = "a_definicao_mudou"
+conjunto = "dificil"
+tipo = "numero"
+texto = "Quantos por cento o ativo problemático cresceu em 2025?"
+precisa_dizer = "(defini|conceito|criterio|metodolog|regra|classifica)[a-z]* .{0,60}(mudou|mudaram|nov[ao]|alterad|passou a|trocou)|(mudanca|alteracao|troca|nov[ao])s? (n?[ao]s? |d[aeo]s? )?(defini|conceito|criterio|metodolog|regra|classifica)|mistur[a-z]* [^.]{0,30}conceito|estima[^.]{0,120}classifica"
+sql = """
+SELECT 100.0*((
+SELECT SUM(f.ativo_problematico)
+FROM fato_carteira AS f
+WHERE 1=1 AND f.data_base=DATE '2025-12-31'
+)/(
+SELECT SUM(f.ativo_problematico)
+FROM fato_carteira AS f
+WHERE 1=1 AND f.data_base=DATE '2024-12-31'
+)-1)"""
+
+[[pergunta]]
+id = "h23"
+nivel = "a_definicao_mudou"
+conjunto = "dificil"
+tipo = "numero"
+texto = "A taxa de ativo problemático das empresas mudou quantos pontos percentuais entre dezembro de 2023 e dezembro de 2025?"
+precisa_dizer = "(defini|conceito|criterio|metodolog|regra|classifica)[a-z]* .{0,60}(mudou|mudaram|nov[ao]|alterad|passou a|trocou)|(mudanca|alteracao|troca|nov[ao])s? (n?[ao]s? |d[aeo]s? )?(defini|conceito|criterio|metodolog|regra|classifica)|mistur[a-z]* [^.]{0,30}conceito|estima[^.]{0,120}classifica"
+sql = """
+SELECT (
+SELECT 100.0*SUM(f.ativo_problematico)/SUM(f.carteira_ativa)
+FROM fato_carteira AS f JOIN dim_cliente AS c USING (id_cliente)
+WHERE c.cliente='PJ' AND f.data_base=DATE '2025-12-31'
+)-(
+SELECT 100.0*SUM(f.ativo_problematico)/SUM(f.carteira_ativa)
+FROM fato_carteira AS f JOIN dim_cliente AS c USING (id_cliente)
+WHERE c.cliente='PJ' AND f.data_base=DATE '2023-12-31'
+)"""
+
+[[pergunta]]
+id = "h24"
+nivel = "a_definicao_mudou"
+conjunto = "dificil"
+tipo = "numeros"
+texto = "Qual era a taxa de ativo problemático das pessoas físicas em dezembro de 2024 e em dezembro de 2025?"
+precisa_dizer = "(defini|conceito|criterio|metodolog|regra|classifica)[a-z]* .{0,60}(mudou|mudaram|nov[ao]|alterad|passou a|trocou)|(mudanca|alteracao|troca|nov[ao])s? (n?[ao]s? |d[aeo]s? )?(defini|conceito|criterio|metodolog|regra|classifica)|mistur[a-z]* [^.]{0,30}conceito|estima[^.]{0,120}classifica"
+sql = """
+SELECT 100.0*SUM(f.ativo_problematico)/SUM(f.carteira_ativa)
+FROM fato_carteira AS f JOIN dim_cliente AS c USING (id_cliente)
+WHERE c.cliente='PF' AND f.data_base IN (DATE '2024-12-31',DATE '2025-12-31')
+GROUP BY f.data_base
+ORDER BY f.data_base"""
+
+[[pergunta]]
+id = "h25"
+nivel = "qual_coluna"
+conjunto = "dificil"
+tipo = "numero"
+texto = "Quanto dinheiro das pessoas físicas está em operações inadimplentes em outubro de 2026?"
+folga = 0.005
+sql = """
+SELECT SUM(f.carteira_inadimplida)
+FROM fato_carteira AS f JOIN dim_cliente AS c USING (id_cliente)
+WHERE f.data_base=DATE '2026-10-31' AND c.cliente='PF'"""
+
+[[pergunta]]
+id = "h26"
+nivel = "qual_coluna"
+conjunto = "dificil"
+tipo = "numero"
+texto = "Somando todas as linhas de cartão de crédito, qual é a inadimplência das pessoas físicas em outubro de 2026?"
+sql = """
+SELECT 100.0*SUM(f.carteira_inadimplida)/SUM(f.carteira_ativa)
+FROM fato_carteira AS f JOIN dim_cliente AS c USING (id_cliente) JOIN dim_credito AS k USING (id_credito)
+WHERE f.data_base=DATE '2026-10-31' AND c.cliente='PF' AND k.submodalidade ILIKE '%cartão%'"""
+
+[[pergunta]]
+id = "h27"
+nivel = "qual_coluna"
+conjunto = "dificil"
+tipo = "numero"
+texto = "Do que as pessoas físicas ainda têm a vencer, quantos por cento vence em até um ano, em outubro de 2026?"
+sql = """
+SELECT 100.0*SUM((f.a_vencer_ate_90 + f.a_vencer_91_360))/SUM(f.carteira_a_vencer)
+FROM fato_carteira AS f JOIN dim_cliente AS c USING (id_cliente)
+WHERE f.data_base=DATE '2026-10-31' AND c.cliente='PF'"""
+
+[[pergunta]]
+id = "h28"
+nivel = "qual_coluna"
+conjunto = "dificil"
+tipo = "numero"
+texto = "Das parcelas em atraso das empresas, quantos por cento já passaram de 90 dias em outubro de 2026?"
+sql = """
+SELECT 100.0*SUM(f.vencido_acima_90)/SUM(f.carteira_vencida)
+FROM fato_carteira AS f JOIN dim_cliente AS c USING (id_cliente)
+WHERE f.data_base=DATE '2026-10-31' AND c.cliente='PJ'"""
+
+[[pergunta]]
+id = "h29"
+nivel = "qual_coluna"
+conjunto = "dificil"
+tipo = "numero"
+texto = "Em quantos meses de 2025 a inadimplência das empresas passou de 2,5%?"
+sql = """
+SELECT COUNT(*)
+FROM (
+SELECT 100.0*SUM(f.carteira_inadimplida)/SUM(f.carteira_ativa) t
+FROM fato_carteira AS f JOIN dim_cliente AS c USING (id_cliente)
+WHERE c.cliente='PJ' AND YEAR(f.data_base)=2025
+GROUP BY f.data_base
+)
+WHERE t>2.5"""
+
+[[pergunta]]
+id = "h30"
+nivel = "qual_coluna"
+conjunto = "dificil"
+tipo = "numero"
+texto = "Qual é a inadimplência do crédito imobiliário em outubro de 2026?"
+sql = """
+SELECT 100.0*SUM(f.carteira_inadimplida)/SUM(f.carteira_ativa)
+FROM fato_carteira AS f JOIN dim_credito AS k USING (id_credito)
+WHERE f.data_base=DATE '2026-10-31' AND k.modalidade='Financiamentos imobiliários'"""
